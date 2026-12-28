@@ -27,9 +27,11 @@ function createTrace(canvas, text, {onProgress = () => {}, onReady = () => {}} =
     p.fillStyle = '#e4f1fb'; p.fillRect(0, baseline - 118, w, 2);
     p.fillStyle = '#b9dbf5'; p.fillRect(0, baseline, w, 3);
     write(p, '#c3d3df');
-    cover = Engine.coverage(points);
+    cover = Engine.coverage(points, reach());
     draw();
   }
+  // هامش القلم: ٢٥ وحدة، ولا يقل عن ١٤ بكسلًا على الشاشة حتى يناسب إصبع الطفل على الجوال.
+  const reach = () => Math.min(42, Math.max(25, 14 * w / (canvas.clientWidth || w)));
   // خط ناعم يمرّ بمنتصفات العيّنات، مع لمعة خفيفة كالحبر الرطب.
   function ribbon(c, list) {
     if (!list.length) return;
@@ -87,7 +89,7 @@ function createTrace(canvas, text, {onProgress = () => {}, onReady = () => {}} =
     if (locked) return;
     lift(); announced = false;
     ink.getContext('2d').clearRect(0, 0, w, h);
-    if (cover) { cover = Engine.coverage(points); draw(); }
+    if (cover) { cover = Engine.coverage(points, reach()); draw(); }
     onProgress(0);
   }
   Promise.resolve(document.fonts?.load(font, text)).catch(() => {}).then(() => { if (!dead) build(); });

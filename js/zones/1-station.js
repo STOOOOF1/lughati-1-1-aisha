@@ -35,8 +35,12 @@ Zones[0] = {
     const wheelY = y0 + .16; let front = HOME, laps = false, speed = 0, puffTimer = 0;
     function wagon(tint, id) {
       const g = new T.Group();
-      g.add(z.build(m => { m.model('train-carriage-flatbed-wood', {s: 1, sy: .62}); m.box(1.5, .16, 2.3, tint, {y: .62, r: .06}); m.box(1.42, .3, .14, tint, {y: .8, z: 1.08}); m.box(1.42, .3, .14, tint, {y: .8, z: -1.08}); }));
-      if (id) { for (const s of [1, -1]) { const p = Kit.picture(id, 1.25, {}); p.position.set(s * .1, 1.42, 0); p.rotation.y = s * Math.PI / 2; g.add(p); } g.add(z.build(m => m.box(.1, .5, .12, 0x8a5a34, {y: .8, x: 0}))); }
+      g.add(z.build(m => {
+        m.box(1.5, .2, 2.5, tint, {y: .6, r: .04}).box(1.3, .14, 2.62, 0x4a4f63, {y: .43, r: 0}).box(1.3, .03, 2.2, 0xf3d9a4, {y: .71, r: 0});
+        for (const q of [-1, 1]) { m.box(1.46, .34, .13, tint, {y: .82, z: q * 1.17, r: .04}); m.box(.2, .1, .3, 0x353a4c, {y: .45, z: q * 1.4, r: 0}); for (const k of [-1, 1]) { m.cyl(.25, .25, .12, 0x353a4c, {x: k * .62, y: .25, z: q * .78, rz: Math.PI / 2, seg: 12}); m.cyl(.11, .11, .14, 0xf5b62f, {x: k * .63, y: .25, z: q * .78, rz: Math.PI / 2, seg: 8}); } }
+        if (id) m.box(.1, .4, .14, 0x8a5a34, {y: .84, r: 0});
+      }));
+      if (id) for (const s of [1, -1]) { const p = Kit.picture(id, 1.25, {}); p.position.set(s * .04, 1.5, 0); p.rotation.y = s * Math.PI / 2; g.add(p); }
       return g;
     }
     const along = (o, a) => { const q = point(a); o.position.set(q.x, wheelY, q.z); o.rotation.y = a + Math.PI / 2; };
