@@ -53,8 +53,8 @@ const tests = {
   async لمس() { // عصا وقفز معًا، وسحب الكاميرا
     const t = await open({data: {}, size: [844, 390], touch: true}), {page} = t, cdp = await t.c.newCDPSession(page), S = await page.locator('#stick').boundingBox(), J = await page.locator('#jump').boundingBox();
     const c = b => ({x: b.x + b.width / 2, y: b.y + b.height / 2}), s = c(S), j = c(J); assert.ok(Math.min(S.width, J.width) >= 72);
-    const a = await t.state(); await cdp.send('Input.dispatchTouchEvent', {type: 'touchStart', touchPoints: [{...s, id: 1}]}); await cdp.send('Input.dispatchTouchEvent', {type: 'touchMove', touchPoints: [{x: s.x, y: s.y - 44, id: 1}]}); await page.waitForTimeout(450);
-    await cdp.send('Input.dispatchTouchEvent', {type: 'touchStart', touchPoints: [{x: s.x, y: s.y - 44, id: 1}, {...j, id: 2}]}); let air = false; for (let i = 0; i < 12; i++) { await page.waitForTimeout(50); air ||= (await t.state()).air; }
+    const a = await t.state(); await cdp.send('Input.dispatchTouchEvent', {type: 'touchStart', touchPoints: [{...s, id: 1}]}); await cdp.send('Input.dispatchTouchEvent', {type: 'touchMove', touchPoints: [{x: s.x + 44, y: s.y, id: 1}]}); await page.waitForTimeout(450);
+    await cdp.send('Input.dispatchTouchEvent', {type: 'touchStart', touchPoints: [{x: s.x + 44, y: s.y, id: 1}, {...j, id: 2}]}); let air = false; for (let i = 0; i < 12; i++) { await page.waitForTimeout(50); air ||= (await t.state()).air; }
     const b = await t.state(); assert.ok(air, 'القفز مع العصا'); assert.ok(Math.hypot(b.x - a.x, b.z - a.z) > 1, 'المشي مع القفز');
     await cdp.send('Input.dispatchTouchEvent', {type: 'touchEnd', touchPoints: []}); await page.waitForTimeout(700); const p = await t.state(); await page.waitForTimeout(400); const q = await t.state(); assert.ok(Math.hypot(p.x - q.x, p.z - q.z) < .06, 'العصا تعود');
     const yaw = () => page.evaluate(() => lughati.stage.rig.yaw), y0 = await yaw(); await cdp.send('Input.dispatchTouchEvent', {type: 'touchStart', touchPoints: [{x: 420, y: 200, id: 3}]}); for (let i = 1; i < 8; i++) await cdp.send('Input.dispatchTouchEvent', {type: 'touchMove', touchPoints: [{x: 420 + i * 14, y: 200, id: 3}]}); const y1 = await yaw(); await cdp.send('Input.dispatchTouchEvent', {type: 'touchEnd', touchPoints: []}); assert.ok(Math.abs(y1 - y0) > .25, 'الكاميرا تتبع السحب');
@@ -81,6 +81,11 @@ const tests = {
     const t = await open({data: {done: 27}}), {page} = t; await page.evaluate(() => lughati.enter(3)); await t.until(() => lughati.state().zone === 3 && lughati.state().mode === 'free'); await page.click('#review'); await t.until(() => lughati.state().task === '4-1', null, 40000); await page.waitForTimeout(900);
     const [a] = await t.answer(); await t.tap(a); await t.until(() => lughati.state().solved); assert.equal((await t.save()).done, 27, 'المراجعة لا تغيّر التقدم');
     await page.waitForTimeout(500); await page.click('#practice'); await page.waitForSelector('#pen canvas'); await page.waitForTimeout(400); assert.ok(await page.locator('#done').isDisabled()); await page.click('#leave'); await page.waitForTimeout(400); const s = await t.state(); assert.equal(s.task, null); assert.equal(s.review, -1); await t.end();
+  },
+  async مراجعة_كاملة() { // أنشطة السوق الخمسة كلها ثم العودة إلى التجوال، والعالم مكتمل كما كان
+    const t = await open({data: {done: 27}}), {page} = t; await page.evaluate(() => lughati.enter(2)); await t.until(() => lughati.state().zone === 2 && lughati.state().mode === 'free'); await page.click('#review');
+    for (let i = 1; i <= 5; i++) { await t.until(id => lughati.state().task === id, '3-' + i, 40000); await page.waitForTimeout(700); const [a] = await t.answer(); await t.tap(a); await t.until(() => lughati.state().solved); await page.waitForTimeout(300); await page.click('#next'); }
+    await t.until(() => lughati.state().mode === 'free' && lughati.state().review === -1); assert.equal((await t.save()).done, 27); assert.ok(await page.locator('#review').isVisible()); await t.end();
   },
   async صوت() {
     const t = await open({data: {}}), {page} = t; await page.click('#sound'); assert.ok(await page.evaluate(() => sound.muted)); await t.task(); await page.click('#listen'); await page.waitForTimeout(400); assert.equal(await page.evaluate(() => sound.muted), false, 'استمع يعمل بعد الكتم'); assert.ok(await page.evaluate(() => sound.speaking || sound.log.some(x => String(x.name || x).startsWith('voice'))));

@@ -60,7 +60,7 @@ async function trace(page) {
       await page.waitForSelector('#page-back:not([hidden])', {timeout: 40000}); if (opt.shots) { await thin(false); await page.waitForTimeout(600); await page.screenshot({path: `${opt.shots}/${zone + 1}-page-${w}.png`}); await thin(true); }
       if (zone + 1 < b || zone === 8) { await page.click('#page-go');
         if (zone === 8) { await page.waitForSelector('#award:not([hidden])', {timeout: 60000}); await page.waitForTimeout(600); if (opt.shots) await page.screenshot({path: `${opt.shots}/award-${w}.png`}); }
-        else { await page.waitForFunction(() => lughati.state().zone === 9 && lughati.state().mode === 'free', null, {timeout: 60000}); await budget('الساحة'); await page.evaluate(() => lughati.goTo()); await page.waitForFunction(z => lughati.state().zone === z, zone + 1, {timeout: 60000}); } }
+        else { await page.waitForFunction(() => lughati.state().zone === 9 && lughati.state().mode === 'scene', null, {timeout: 60000}); await page.waitForFunction(() => lughati.state().mode === 'free', null, {timeout: 60000}); await budget('الساحة'); await page.click('#goal'); await page.waitForFunction(z => lughati.state().zone === z, zone + 1, {timeout: 60000}); } }
     }
   }
   console.log(`مناطق ${a}-${b} ${w}x${h}: ${problems.length ? problems.length + ' مشكلات' : 'سليمة'}، الذروة ${JSON.stringify(peak)}، الأشكال ${geometry[0]}→${geometry.at(-1)}`);

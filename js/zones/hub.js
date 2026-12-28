@@ -92,7 +92,7 @@ Zones[9] = {
     const target = () => { const n = stageNow(); if (n > 8) return {x: 0, z: 5.6}; const a = Zones_gate(n); return {x: Math.sin(a) * 18.4, z: Math.cos(a) * 18.4}; };
     if (stageNow() > 8) z.interact({x: 0, z: 5.6, r: 2.6, up: 2, label: 'شهادتي', run: () => window.lughati.award()});
     return {
-      restore, goal: target, goalLabel: () => stageNow() > 8 ? 'شهادتي' : stations[stageNow()].name,
+      restore, goal: target, goalRun: () => { if (leaving) return; if (stageNow() > 8) return window.lughati.award(); leaving = true; visit(stageNow()); }, goalLabel: () => stageNow() > 8 ? 'شهادتي' : stations[stageNow()].name,
       // عودة صفحة: تطير إلى مكانها في الكتاب ثم تُفتح البوابة التالية
       async receive(i) {
         const play = window.lughati; play.scene(true); paintCard(i, false); const next = gates[i + 1]; if (next) { next.veil.visible = false; next.ribbon.visible = true; }

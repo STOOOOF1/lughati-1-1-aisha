@@ -321,7 +321,8 @@ function createPlay({quality, onAward, onHome}) {
   hud.goal.onclick = () => goTo();
   hud.leave.onclick = quit;
   hud.act.onclick = () => near?.run();
-  function goTo(target = goal(), then) {
+  function goTo(target, then) {
+    if (!target) { target = goal(); then ??= zone.goalRun; } // زر النجمة في الساحة يعبر البوابة مباشرة
     if (!target || mode !== 'free') return; const path = z.ground.route(p.x, p.z, target.x, target.z);
     auto = {path: path || [], end: target, stuck: 0, px: p.x, pz: p.z, then}; footprints.forEach(f => f.visible = false); trail.points = null;
     if (!path) hop(target);
@@ -378,10 +379,10 @@ function createPlay({quality, onAward, onHome}) {
       w = wish(); if (w) { auto = null; idle = 0; }
       else if (auto) w = steer(dt);
       if (!w) idle += dt; walker.step(dt, z.ground, w?.x || 0, w?.z || 0);
-      const g = goal(); if (g && z.index !== HUB && !finished() && !away && !p.air && Math.hypot(p.x - g.x, p.z - g.z) < 1.5 && Math.abs(p.y - marker.position.y) < 1.4) return begin();
+      const g = goal(); if (g && z.index !== HUB && (review >= 0 || !finished()) && !away && !p.air && Math.hypot(p.x - g.x, p.z - g.z) < 1.5 && Math.abs(p.y - marker.position.y) < 1.4) return begin();
       if (g && away && Math.hypot(p.x - g.x, p.z - g.z) > 3) away = 0; else if (away && !w && g && Math.hypot(p.x - g.x, p.z - g.z) < 3) away = Math.max(away, .2);
       near = null; for (const i of z.interactions) if ((!i.when || i.when()) && Math.hypot(p.x - i.x, p.z - i.z) < (i.r || 2.4)) near = i;
-      if (g && !near && z.index !== HUB && finished() && zone.exit && Math.hypot(p.x - g.x, p.z - g.z) < 2) near = {label: 'إلى المكتبة', run: () => enter(HUB)};
+      if (g && !near && z.index !== HUB && review < 0 && finished() && zone.exit && Math.hypot(p.x - g.x, p.z - g.z) < 2) near = {label: 'إلى المكتبة', run: () => enter(HUB)};
       hud.act.hidden = !near; if (near) hud.act.querySelector('span').textContent = near.label;
       for (const item of treasures) if (Math.hypot(p.x - item.x, p.z - item.z) < 1.05 && Math.abs(p.y + .9 - item.y) < 1.5) { collect(item); break; }
       if (idle > 7 && !trail.points && g) showTrail(); if (w && trail.points && !auto && idle === 0 && trail.t > 6) { trail.points = null; footprints.forEach(f => f.visible = false); }
