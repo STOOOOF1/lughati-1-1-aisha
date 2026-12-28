@@ -200,3 +200,13 @@ progress::-webkit-progress-value{background:#6fc31d;border-radius:12px}
 #task div.word{display:flex;align-items:center;justify-content:center}
 #award .row{gap:14px}
 body.in-task :is(#letters,#banner){display:none}
+
+/* الحقوق على الشاشة الأولى: شريط في الأسفل، وثلاثة أسطر تحت النموذج في الجوال الطولي */
+#rights{direction:rtl;position:fixed;bottom:max(8px,env(safe-area-inset-bottom));left:50%;transform:translateX(-50%);display:flex;gap:4px 22px;white-space:nowrap;background:#163b66e0;color:#fff;border:2px solid #fff;border-radius:22px;padding:3px 20px;font-size:clamp(13px,1.35vw,19px);line-height:1.5}
+#rights b{font-weight:400;color:#ffe37a;user-select:text;unicode-bidi:isolate}
+@media(max-aspect-ratio:9/10){
+  #start{flex-direction:column;justify-content:flex-end;align-items:center}
+  #welcome{padding-bottom:0}
+  #rights{position:static;transform:none;flex-direction:column;align-items:center;flex-shrink:0;width:min(92%,54dvh,510px);margin:14px 0 max(3dvh,20px);font-size:clamp(15px,2.1dvh,19px);padding:5px 14px}
+}
+@media(max-height:540px) and (orientation:landscape){#rights{bottom:max(4px,env(safe-area-inset-bottom));padding:1px 16px}#welcome{padding-bottom:36px}}
