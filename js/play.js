@@ -6,6 +6,8 @@ function createPlay({quality, onAward, onHome}) {
   const host = $('#scene'), stage = createStage(host, quality), {T, rig} = stage;
   const walker = createWalker(), p = walker.p, bear = createBear(save.data.wear);
   stage.scene.add(bear.root);
+  const bird = createBird(save.data.wear), flyer = createFlyer(p), lift = {up: false, down: false, tap: 0}; bird.root.visible = false; stage.scene.add(bird.root);
+  let rings = null, pilot = null, beatAt = 0, gustAt = 0;
   const hud = {goal: $('#goal'), panel: $('#task'), options: $('#options'), actions: $('#actions'), act: $('#act'), letters: $('#letters'), pages: $('#pages'), stick: $('#stick'), jump: $('#jump'), fade: $('#fade'), leave: $('#leave'), skip: $('#skip')};
   let zone = null, z = null, now = 0, running = false, handle = 0, last = 0, mode = 'free', active = null, disposed = false;
   let auto = null, idle = 0, mount = null, review = -1, token = 0, footprints, marker, near = null, frameMs = 16;
@@ -94,13 +96,14 @@ function createPlay({quality, onAward, onHome}) {
 
   // ---------- الدخول إلى منطقة أو إلى الساحة (HUB)
   const HUB = 9;
-  async function enter(index, {arrive = false, fade = true} = {}) {
+  async function enter(index, {arrive = false, fade = true, form} = {}) {
     const mine = ++token; const spec = Zones[index];
     if (fade) await curtain(true, spec.title);
     if (mine !== token || disposed) return;
-    leaveTask(); z?.end(); hud.letters.hidden = true; review = -1; mount = null; auto = null; near = null; mode = 'free';
+    const flying = form === undefined ? mode === 'bird' : form === 'bird';
+    leaveTask(); shape(false); pilot = rings = null; flyer.clear(); z?.end(); hud.letters.hidden = true; review = -1; mount = null; auto = null; near = null; mode = 'free';
     Kit.time.value = now; z = context(index, spec); zone = spec.build(z) || {}; zone.spec = spec;
-    const cells = z.statics.cells(); z.root.add(cells); stage.scene.add(z.root); stage.theme(spec.theme || {}, z.ground);
+    const cells = z.statics.cells(); cells.name = 'statics'; z.root.add(cells); stage.scene.add(z.root); stage.theme(spec.theme || {}, z.ground);
     const start = zone.start || spec.start || {x: 0, z: 0, yaw: 0};
     const solved = index === HUB ? save.data.done : Math.max(0, Math.min(Engine.firstOf(index + 1), save.data.done) - Engine.firstOf(index));
     zone.restore?.(solved);
@@ -110,12 +113,12 @@ function createPlay({quality, onAward, onHome}) {
     const sy = z.ground.floor(from.x, from.z, 60).y;
     walker.place(from.x, sy, from.z, from.yaw); bear.root.position.set(from.x, sy, from.z);
     rig.yaw = from.yaw + Math.PI; rig.pitch = .36; rig.cut = true; rig.near = 8; stage.release(rig.yaw); rig.offX = rig.offY = 0;
-    makeMarker(); makeTreasures(index); refresh();
+    makeMarker(); makeTreasures(index); if (flying) { p.y += 5; toBird(true); } refresh();
     if (!running) run();
     preloadNext(); idle = arrive ? 9 : 0;
     try { stage.renderer.compile(stage.scene, stage.camera); } catch {}
     if (fade) await curtain(false);
-    zone.enter?.();
+    if (mode !== 'bird') zone.enter?.();
   }
   const finished = () => z && z.index !== HUB && save.data.done >= Engine.firstOf(z.index + 1);
   async function curtain(on, title = '') {
@@ -142,7 +145,7 @@ function createPlay({quality, onAward, onHome}) {
     if (finished()) return zone.exit || null;
     return z.spots[save.data.done - Engine.firstOf(z.index)] || null;
   }
-  function placeMarker() { const g = goal(); marker.visible = !!g && mode === 'free'; if (g) marker.position.set(g.x, z.ground.floor(g.x, g.z, 60).y, g.z); footprints.forEach(f => f.visible = false); trail.points = null; }
+  function placeMarker() { const g = goal(); marker.visible = !!g && roaming(); if (g) marker.position.set(g.x, z.ground.floor(g.x, g.z, 60).y, g.z); footprints.forEach(f => f.visible = false); trail.points = null; }
   const trail = {points: null, t: 0};
   function showTrail() {
     const g = goal(); if (!g || calm() && trail.points) return;
@@ -173,11 +176,11 @@ function createPlay({quality, onAward, onHome}) {
   }
   function collect(item) {
     treasures.splice(treasures.indexOf(item), 1); stage.puff('spark', item.x, item.y, item.z, {n: 22}); Kit.dispose(item.o);
-    if (item.quill) { save.write({quills: [...save.data.quills, z.index]}); sound.effect('quill'); stage.burst(item.x, item.y, item.z, 26); bear.cheer(1.2); banner('وجدتَ الريشة المخفية! 🪶'.replace(' 🪶', '')); return; }
+    if (item.quill) { save.write({quills: [...save.data.quills, z.index]}); sound.effect('quill'); stage.burst(item.x, item.y, item.z, 26); bear.cheer(1.2); bird.cheer(); banner('وجدتَ الريشة المخفية! 🪶'.replace(' 🪶', '')); return; }
     sound.effect('letter'); const got = {...save.data.letters}, list = [...(got[z.index] || [])]; list[item.i] = true; got[z.index] = list; save.write({letters: got});
     const word = TRAIL_WORDS[z.index], full = [0, 1, 2].every(i => list[i]);
     hud.letters.textContent = full ? word : [...word].map((l, i) => list[i] ? l : 'ـ').join(' '); hud.letters.hidden = false; clearTimeout(collect.timer); collect.timer = setTimeout(() => hud.letters.hidden = true, 5200);
-    if (full && !save.data.words.includes(z.index)) { save.write({words: [...save.data.words, z.index]}); const i = save.data.words.length, scarf = i % 2; sound.effect('burst'); bear.cheer(1.4); const wear = {...save.data.wear, ...(scarf ? {scarf: Math.min(SCARVES.length - 1, (i + 1) / 2)} : {sticker: Math.min(STICKERS.length - 1, i / 2)})}; save.write({wear}); bear.wear(wear); banner(scarf ? 'لون جديد للوشاح!' : 'ملصق جديد للحقيبة!'); }
+    if (full && !save.data.words.includes(z.index)) { save.write({words: [...save.data.words, z.index]}); const i = save.data.words.length, scarf = i % 2; sound.effect('burst'); bear.cheer(1.4); const wear = {...save.data.wear, ...(scarf ? {scarf: Math.min(SCARVES.length - 1, (i + 1) / 2)} : {sticker: Math.min(STICKERS.length - 1, i / 2)})}; save.write({wear}); bear.wear(wear); bird.wear(wear); banner(scarf ? 'لون جديد للوشاح!' : 'ملصق جديد للحقيبة!'); }
   }
   let bannerTimer; function banner(text) { const el = $('#banner'); el.textContent = text; el.hidden = false; el.style.animation = 'none'; void el.offsetWidth; el.style.animation = ''; clearTimeout(bannerTimer); bannerTimer = setTimeout(() => el.hidden = true, 3400); }
 
@@ -311,53 +314,119 @@ function createPlay({quality, onAward, onHome}) {
   // ---------- الواجهة
   function refresh() {
     hud.pages.querySelector('span').textContent = number(Engine.locate(save.data.done).stage) + ' / ' + number(stations.length);
-    const free = mode === 'free' || mode === 'carried', g = goal(); hud.goal.hidden = mode !== 'free' || !g; hud.leave.hidden = mode !== 'task';
-    document.body.classList.toggle('roaming', mode === 'free');
-    if (z) { const done = finished(); $('#goal span').textContent = z.index === HUB ? zone.goalLabel?.() || '' : review >= 0 ? 'مراجعة' : done ? 'إلى المكتبة' : z.spec?.title || stations[z.index].name; $('#review').hidden = !(done && mode === 'free' && review < 0); $('#hub').hidden = z.index === HUB || !free; }
+    const flying = mode === 'bird', free = roaming() || mode === 'carried', g = goal(), guest = visiting(); hud.goal.hidden = !roaming() || !g && !guest; hud.leave.hidden = mode !== 'task';
+    document.body.classList.toggle('roaming', roaming()); document.body.classList.toggle('flying', flying); $('#map').hidden = !flying;
+    $('#bird').innerHTML = flying ? image('bear') : icon('wings'); $('#bird').setAttribute('aria-label', flying ? 'عد دبًا' : 'تحوّل إلى طائر'); $('#bird').classList.toggle('fresh', !save.data.flew); hud.jump.setAttribute('aria-label', flying ? 'اصعد' : 'اقفز');
+    if (z) { const done = finished(); $('#goal span').textContent = guest ? 'العب: ' + stations[Engine.locate(save.data.done).stage].name : z.index === HUB ? zone.goalLabel?.() || '' : review >= 0 ? 'مراجعة' : done ? 'إلى المكتبة' : z.spec?.title || stations[z.index].name; $('#review').hidden = !(done && mode === 'free' && review < 0); $('#hub').hidden = z.index === HUB || !free; }
     if (!free) hud.act.hidden = true;
   }
   $('#review').onclick = () => { review = Engine.firstOf(z.index); placeMarker(); refresh(); goTo(); };
   $('#hub').onclick = () => enter(HUB);
-  hud.goal.onclick = () => goTo();
+  hud.goal.onclick = () => visiting() ? enter(Engine.locate(save.data.done).stage, {form: 'bear', arrive: true}) : goTo();
+  $('#bird').onclick = () => mode === 'bird' ? land() : toBird(); $('#map').onclick = openMap;
   hud.leave.onclick = quit;
   hud.act.onclick = () => near?.run();
   function goTo(target, then) {
     if (!target) { target = goal(); then ??= zone.goalRun; } // زر النجمة في الساحة يعبر البوابة مباشرة
-    if (!target || mode !== 'free') return; const path = z.ground.route(p.x, p.z, target.x, target.z);
+    if (target && mode === 'bird') return land(target, then); if (!target || mode !== 'free') return; const path = z.ground.route(p.x, p.z, target.x, target.z);
     auto = {path: path || [], end: target, stuck: 0, px: p.x, pz: p.z, then}; footprints.forEach(f => f.visible = false); trail.points = null;
     if (!path) hop(target);
   }
   // إن تعذّر الطريق ينقل الدب بنفخة ورق حتى لا يعلق الطفل أبدًا.
   function hop(target) { stage.burst(p.x, p.y + 1, p.z, 16, .6); const y = z.ground.floor(target.x, target.z, 60).y; walker.place(target.x, y, target.z); stage.burst(target.x, y + 1, target.z, 16, .6); sound.effect('page2'); auto = null; away = 0; }
 
+  // ---------- الطائر الصغير: تحوّل وطيران وهبوط
+  const roaming = () => mode === 'free' || mode === 'bird';
+  // جزيرة لم تُفتح بعد: يزورها الطائر للفرجة فقط
+  const visiting = () => !!z && z.index !== HUB && Engine.firstOf(z.index) > save.data.done;
+  function shape(flying) { bird.root.visible = flying; bear.root.visible = !flying; if (!flying) thin(false); lift.up = lift.down = false; lift.tap = 0; }
+  const feathers = (y = p.y) => { stage.puff('leaf', p.x, y, p.z, {n: 18, color: ['#6fc6f5', '#ffffff', '#ffe27a'], g: 1.2}); stage.puff('steam', p.x, y, p.z, {n: 5, spread: .6, up: [.2, 1]}); };
+  function toBird(quiet = false) {
+    if (mode !== 'free') return; auto = null; near = null; trail.points = null; footprints.forEach(f => f.visible = false); hud.act.hidden = true;
+    if (!flyer.ready) flyer.survey(z.ground, z.root.getObjectByName('statics'));
+    if (!rings) rings = createRings(z, flyer); else if (!rings.left) rings.reset(); rings.mesh.visible = true;
+    mode = 'bird'; if (!quiet) p.y += .9; shape(true); flyer.start(p.heading); bird.root.position.set(p.x, p.y, p.z); bird.root.rotation.y = p.heading;
+    if (!quiet) { feathers(); sound.effect('pop3'); sound.effect('flap'); sound.effect('bird1', {gain: .5}); if (!save.data.flew) { save.write({flew: true}); banner('اصعد وانزل بالسهمين'); } }
+    refresh(); placeMarker();
+  }
+  function toBear(at, then) {
+    if (mode !== 'bird') return; feathers(); pilot = null; mode = 'free'; shape(false); if (rings) rings.mesh.visible = false;
+    const y = z.ground.floor(at.x, at.z, 60).y; walker.place(at.x, y, at.z, p.heading); p.y = y + .7; p.air = true; bear.root.rotation.y = p.heading; sound.effect('pop3'); sound.effect('cloth'); idle = 0; away = 0; refresh(); placeMarker(); then?.();
+  }
+  // أقرب مكان يقف عليه الدب ويصل منه إلى مهمته
+  function footing(x, zz) {
+    const g = goal(), ground = z.ground; let first = null, tries = 0;
+    for (let r = 0; r < ground.size * .8; r += 1.1) for (let k = 0, n = r ? Math.min(20, Math.ceil(r * 4)) : 1; k < n; k++) {
+      const a = k / n * 6.283 + r, px = x + Math.sin(a) * r, pz = zz + Math.cos(a) * r; if (Math.max(Math.abs(px), Math.abs(pz)) > ground.size / 2 - 3) continue;
+      const f = ground.floor(px, pz, 60); if (f.body && !f.body.walk || f.y < WATER + .15 || !f.body && ground.slope(px, pz) > .8) continue;
+      const q = ground.push(px, pz, f.y); if (Math.hypot(q.x - px, q.z - pz) > .05) continue;
+      first ??= {x: px, z: pz}; if (!g || ++tries > 5 || ground.route(px, pz, g.x, g.z)) return tries > 5 ? first : {x: px, z: pz};
+    }
+    return first || z.ground && {x: 0, z: 0};
+  }
+  // يطير إلى الهدف ثم يعود دبًا
+  function land(target, then) {
+    if (visiting()) { sound.effect('wrong'); banner('هذه الجزيرة للفرجة الآن'); return; }
+    pilot = {...(target ? {x: target.x, z: target.z} : footing(p.x, p.z)), land: true, then, t: 0}; pilot.limit = 5 + Math.hypot(pilot.x - p.x, pilot.z - p.z) / 6;
+  }
+  // من العلو يظهر أكثر الجزيرة دفعة واحدة؛ فتُخفى دقائق الأشياء البعيدة التي لا تكاد تُرى
+  function thin(on) { for (const m of z?.root.getObjectByName('statics')?.children || []) if (m.userData.small) { const c = m.geometry.boundingSphere || (m.geometry.computeBoundingSphere(), m.geometry.boundingSphere); m.visible = !on || Math.hypot(c.center.x - p.x, c.center.z - p.z) < c.radius + (save.data.quality === 2 ? 34 : 17); } }
+  function autopilot(dt) {
+    const a = pilot, dx = a.x - p.x, dz = a.z - p.z, d = Math.hypot(dx, dz), y = z.ground.floor(a.x, a.z, 60).y; a.t += dt;
+    if (a.land ? d < 1.1 && p.y < y + 2.2 || a.t > a.limit : d < 1.5 || a.t > a.limit) { const {then} = a; pilot = null; if (a.land) toBear(a, then); return null; }
+    const k = Math.min(1, d / 7 + .1), way = {x: dx / (d || 1) * k, z: dz / (d || 1) * k, lift: 0}; if (a.land) way.lift = d < 5 + (p.y - y) * .8 ? (p.y > y + 1.6 ? -1 : 0) : p.y < y + 3.5 ? 1 : 0; return way;
+  }
+  function openMap() {
+    const now = Engine.locate(save.data.done).stage;
+    dialog('<h2>إلى أين نطير؟</h2><div class="isles">' + [...stations.map((s, i) => [i, Zones[i].title, i < now ? image('star') : i > now ? '<small>للفرجة</small>' : '<small>مهمتك هنا</small>']), [HUB, Zones[HUB].title, image('book')]].map(([i, title, mark]) => `<button data-isle="${i}"${i === z.index ? ' class="selected" aria-current="true"' : ''}>${i === HUB ? '' : '<b>' + number(i + 1) + '</b>'}<span>${title}</span>${mark}</button>`).join('') + '</div>');
+    $('#content').querySelectorAll('[data-isle]').forEach(b => b.onclick = () => { $('#modal').close(); if (+b.dataset.isle !== z.index) enter(+b.dataset.isle, {form: 'bird', arrive: true}); });
+  }
+  function soar(dt) {
+    let w = wish(), up = lift.up || keys.has('Space') || lift.tap > 0, down = lift.down || keys.has('ShiftLeft') || keys.has('KeyC'), want = Number(up) - Number(down); lift.tap = Math.max(0, lift.tap - dt);
+    if (w || want) pilot = null; else if (pilot) { w = autopilot(dt); if (mode !== 'bird') return; want = w?.lift || 0; }
+    flyer.step(dt, z.ground, w, want); const f = flyer.state;
+    near = f.edge ? {label: 'إلى أين نطير؟', run: openMap} : null; hud.act.hidden = !near; if (near) hud.act.querySelector('span').textContent = near.label;
+    for (const item of treasures) if (Math.hypot(p.x - item.x, p.y - item.y, p.z - item.z) < 1.5) { collect(item); break; }
+    const ring = rings?.pass(p.x, p.y, p.z); if (ring) { const got = rings.total - rings.left; sound.effect('letter'); stage.puff('spark', ring.x, ring.y, ring.z, {n: 24, spread: 1.4}); hud.letters.textContent = number(got) + ' / ' + number(rings.total); hud.letters.hidden = false; clearTimeout(collect.timer); collect.timer = setTimeout(() => hud.letters.hidden = true, 2600);
+      if (!rings.left) { bird.cheer(); stage.burst(p.x, p.y, p.z, 40); sound.effect('burst'); banner('طيّار ماهر! عبرتَ كل الحلقات'); } }
+    const water = z.ground.height(p.x, p.z) < WATER - .1; if (water && p.y < 1.5 && f.speed > .4 && Math.random() < dt * 22) stage.puff('splash', p.x, .1, p.z, {n: 2, up: [.8, 2]});
+    if (f.speed > 1.02 && (gustAt -= dt) < 0) { gustAt = 2.4; sound.effect('wind', {gain: .3}); }
+  }
+
   // ---------- الإدخال
   const off = []; const on = (el, type, fn, o) => { el.addEventListener(type, fn, o); off.push(() => el.removeEventListener(type, fn, o)); };
+  // زر نُقر بالفأرة لا يبقى مركَّزًا، وإلا ضغطته المسافة بدل القفز أو الصعود
+  on($('#world'), 'click', e => { if (e.detail && roaming()) document.activeElement?.blur(); });
   on(window, 'keydown', e => {
     if (!running || document.querySelector('dialog[open]') || e.ctrlKey || e.metaKey) return; const code = e.code, typing = e.target instanceof HTMLButtonElement;
     if (mode === 'task') { const left = /^(ArrowLeft|KeyA)$/.test(code), right = /^(ArrowRight|KeyD)$/.test(code);
       if ((left || right) && active.buttons.length && !active.solved) { e.preventDefault(); select(active.sel < 0 ? (right ? 0 : active.buttons.length - 1) : active.sel + (left ? 1 : -1)); }
       else if ((code === 'KeyE' || !typing && (code === 'Space' || code === 'Enter')) && active.sel >= 0 && !active.solved) { e.preventDefault(); pick(active.sel); }
       else if (code === 'KeyE' && active.solved) $('#next')?.click(); else if (/^Digit[1-4]$/.test(code) && !active.solved) pick(+code[5] - 1); else if (code === 'Escape') quit(); return; }
+    if (code === 'KeyF' && !e.repeat && roaming()) { $('#bird').click(); return; }
+    if (mode === 'bird' && (code === 'Space' && !typing || code === 'ShiftLeft' || code === 'KeyC')) { e.preventDefault(); keys.add(code); return; }
     if (code === 'Space' && !typing) { e.preventDefault(); if (!e.repeat) { auto = null; walker.press(); } }
     if (/^(Arrow|Key[WASD]$)/.test(code)) { keys.add(code); auto = null; e.preventDefault(); if (typing) e.target.blur(); }
     if ((code === 'KeyE' || code === 'Enter' && !typing) && !e.repeat) { if (near) near.run(); else if (goal()) goTo(); }
   });
   on(window, 'keyup', e => { keys.delete(e.code); if (e.code === 'Space') walker.release(); });
-  const clear = () => { keys.clear(); stick.x = stick.y = 0; hud.stick.firstElementChild.style.transform = ''; walker.release(); };
+  const clear = () => { keys.clear(); lift.up = lift.down = false; stick.x = stick.y = 0; hud.stick.firstElementChild.style.transform = ''; walker.release(); };
   on(window, 'blur', clear); on(window, 'resize', () => { stage.resize(); if (active) frameTask(); });
-  on(hud.jump, 'pointerdown', e => { e.preventDefault(); hud.jump.setPointerCapture(e.pointerId); auto = null; walker.press(); }); on(hud.jump, 'pointerup', () => walker.release()); on(hud.jump, 'pointercancel', () => walker.release()); on(hud.jump, 'click', e => { if (!e.detail) { walker.press(); } });
+  on(hud.jump, 'pointerdown', e => { e.preventDefault(); hud.jump.setPointerCapture(e.pointerId); auto = null; if (mode === 'bird') lift.up = true; else walker.press(); }); for (const type of ['pointerup', 'pointercancel', 'lostpointercapture']) on(hud.jump, type, () => { lift.up = false; walker.release(); }); on(hud.jump, 'click', e => { if (e.detail) return; if (mode === 'bird') lift.tap = .5; else walker.press(); });
+  const dive = $('#down'); on(dive, 'pointerdown', e => { e.preventDefault(); dive.setPointerCapture(e.pointerId); lift.down = true; }); for (const type of ['pointerup', 'pointercancel', 'lostpointercapture']) on(dive, type, () => lift.down = false);
   const drive = e => { const b = hud.stick.getBoundingClientRect(), r = b.width * .36; let x = e.clientX - b.left - b.width / 2, y = e.clientY - b.top - b.height / 2; const d = Math.hypot(x, y), k = d > r ? r / d : 1; x *= k; y *= k; stick.x = x / r; stick.y = y / r; hud.stick.firstElementChild.style.transform = `translate(${x}px,${y}px)`; auto = null; };
   on(hud.stick, 'pointerdown', e => { hud.stick.setPointerCapture(e.pointerId); drive(e); }); on(hud.stick, 'pointermove', e => { if (hud.stick.hasPointerCapture(e.pointerId)) drive(e); }); on(hud.stick, 'lostpointercapture', () => { stick.x = stick.y = 0; hud.stick.firstElementChild.style.transform = ''; });
   let grab = null;
   on(host, 'pointerdown', e => { if (grab || mode === 'task') return; grab = {id: e.pointerId, x: e.clientX, y: e.clientY, sx: e.clientX, sy: e.clientY, moved: false, t: performance.now()}; host.setPointerCapture(e.pointerId); });
   on(host, 'pointermove', e => { if (grab?.id !== e.pointerId) return; const dx = e.clientX - grab.x, dy = e.clientY - grab.y; grab.x = e.clientX; grab.y = e.clientY; if (!grab.moved && Math.hypot(e.clientX - grab.sx, e.clientY - grab.sy) < 10) return; grab.moved = true; rig.yaw -= dx * .006; rig.pitch = Math.max(.08, Math.min(1.15, rig.pitch + dy * .004)); rig.idle = 0; });
-  on(host, 'pointerup', e => { if (grab?.id !== e.pointerId) return; const tap = !grab.moved && performance.now() - grab.t < 600; grab = null; if (tap && mode === 'free') tapped(e.clientX, e.clientY); }); on(host, 'pointercancel', () => grab = null);
+  on(host, 'pointerup', e => { if (grab?.id !== e.pointerId) return; const tap = !grab.moved && performance.now() - grab.t < 600; grab = null; if (tap && roaming()) tapped(e.clientX, e.clientY); }); on(host, 'pointercancel', () => grab = null);
   on(host, 'wheel', e => { rig.dist = Math.max(5, Math.min(13, rig.dist + Math.sign(e.deltaY) * .6)); }, {passive: true});
   $('#recenter').onclick = () => { rig.yaw = p.heading + Math.PI; rig.pitch = .36; rig.idle = 0; };
   function tapped(x, y) {
     const g = goal(); if (g) { const m = stage.project(marker.position.x, marker.position.y + 1.4, marker.position.z); if (m.front && Math.hypot(m.x - x, m.y - y) < 70) return goTo(); }
-    for (const i of z.interactions) { if (i.when && !i.when()) continue; const q = stage.project(i.x, (i.y ?? z.ground.floor(i.x, i.z, 60).y) + (i.up ?? 1.4), i.z); if (q.front && Math.hypot(q.x - x, q.y - y) < 60) return goTo(i, i.run); }
+    if (mode === 'free') for (const i of z.interactions) { if (i.when && !i.when()) continue; const q = stage.project(i.x, (i.y ?? z.ground.floor(i.x, i.z, 60).y) + (i.up ?? 1.4), i.z); if (q.front && Math.hypot(q.x - x, q.y - y) < 60) return goTo(i, i.run); }
     const ray = new T.Raycaster(); ray.setFromCamera(new T.Vector2(x / rig.w * 2 - 1, 1 - y / rig.h * 2), stage.camera); const o = ray.ray.origin, d = ray.ray.direction;
+    if (mode === 'bird') { const s = d.y < -.05 ? Math.min(60, (p.y - 1 - o.y) / d.y) : 30; if (s > 0) { pilot = {x: o.x + d.x * s, z: o.z + d.z * s, t: 0, limit: 7}; stage.puff('glow', pilot.x, p.y, pilot.z, {n: 5}); } return; }
     for (let s = 1; s < 70; s += .35) { const px = o.x + d.x * s, py = o.y + d.y * s, pz = o.z + d.z * s; if (py < z.ground.height(px, pz)) { if (z.ground.height(px, pz) > WATER) { goTo({x: px, z: pz}); stage.puff('glow', px, py + .2, pz, {n: 5}); } return; } }
   }
 
@@ -386,7 +455,8 @@ function createPlay({quality, onAward, onHome}) {
       hud.act.hidden = !near; if (near) hud.act.querySelector('span').textContent = near.label;
       for (const item of treasures) if (Math.hypot(p.x - item.x, p.z - item.z) < 1.05 && Math.abs(p.y + .9 - item.y) < 1.5) { collect(item); break; }
       if (idle > 7 && !trail.points && g) showTrail(); if (w && trail.points && !auto && idle === 0 && trail.t > 6) { trail.points = null; footprints.forEach(f => f.visible = false); }
-    } else if (mode === 'task') {
+    } else if (mode === 'bird') soar(dt);
+    else if (mode === 'task') {
       const s = active.stand, dx = s ? s.x - p.x : 0, dz = s ? s.z - p.z : 0, d = Math.hypot(dx, dz);
       if (d > .18 && !bear.cheering) { const k = Math.min(1, d * 1.4); walker.step(dt, z.ground, dx / d * k, dz / d * k); active.push = (active.push || 0) + dt; if (active.push > 2.5) { walker.place(s.x, z.ground.floor(s.x, s.z, p.y + 2).y, s.z, p.heading); active.push = 0; } }
       else { active.push = 0; walker.step(dt, z.ground, 0, 0); const look = active.solved ? active.view.yaw + Math.PI : active.view.yaw; p.heading += lerpAngle(look - p.heading) * Math.min(1, dt * 7); }
@@ -405,19 +475,20 @@ function createPlay({quality, onAward, onHome}) {
   walker.events.splash = (x, zz) => { sound.effect('splash'); stage.puff('splash', x, .1, zz, {n: 26}); bear.landed(1); };
   walker.events.step = surface => { sound.step(surface || zone.spec.surface || 'grass'); if (p.speed > .8) stage.puff('dust', p.x, p.y + .08, p.z, {n: 1}); };
   function draw(dt) {
-    const f = bear.root; f.position.set(p.x, p.y, p.z); f.rotation.y += lerpAngle(p.heading - f.rotation.y) * Math.min(1, dt * 16);
-    bear.update(dt, now, {speed: p.speed, air: p.air, vy: p.vy, floorY: p.floorY, sit: mode === 'carried' && mount?.sit});
-    if (marker.visible = !!goal() && mode === 'free') { const s = marker.getObjectByName('spin'); s.rotation.y = now * 1.5; s.position.y = 1.75 + Math.sin(now * 2.6) * .16; marker.getObjectByName('ring').scale.setScalar(1 + Math.sin(now * 3) * .07); if (Math.random() < dt * 5) stage.puff('glow', marker.position.x, marker.position.y + 1, marker.position.z, {spread: .9, n: 1}); }
+    const flying = mode === 'bird', f = flying ? bird.root : bear.root, air = flyer.state; f.position.set(p.x, p.y, p.z); f.rotation.y += lerpAngle(p.heading - f.rotation.y) * Math.min(1, dt * 16);
+    if (flying) { rings.update(dt, now); thin(true); if (bird.update(dt, now, {speed: air.speed, climb: air.climb, turn: air.turn, perched: air.perched, floorY: air.floorY}) && now > beatAt) { beatAt = now + .42; sound.effect('flap', {gain: air.climb > 2 ? .34 : .16}); } }
+    else bear.update(dt, now, {speed: p.speed, air: p.air, vy: p.vy, floorY: p.floorY, sit: mode === 'carried' && mount?.sit});
+    if (marker.visible = !!goal() && roaming()) { const s = marker.getObjectByName('spin'); s.rotation.y = now * 1.5; s.position.y = 1.75 + Math.sin(now * 2.6) * .16; marker.getObjectByName('ring').scale.setScalar(1 + Math.sin(now * 3) * .07); if (Math.random() < dt * 5) stage.puff('glow', marker.position.x, marker.position.y + 1, marker.position.z, {spread: .9, n: 1}); }
     if (trail.points) { trail.t += dt; footprints.forEach((m, i) => m.material.opacity = .35 + .65 * Math.max(0, Math.sin(trail.t * 3.2 - i * .55))); }
     for (const q of treasures) { q.o.rotation.y = now * 1.8 + (q.i || 0); q.o.position.y = q.y + Math.sin(now * 2.4 + (q.i || 0)) * .12; }
-    if (rig.goal && rig.mode === 'frame') stage.hold(dt); else stage.follow(dt, z.ground, p, p.speed > .3 && mode === 'free' ? p.heading : mode === 'carried' ? p.heading : null, rig.w < rig.h);
-    ambience(dt); stage.render(dt, now, p); layoutOptions();
+    if (rig.goal && rig.mode === 'frame') stage.hold(dt); else if (flying) stage.follow(dt, z.ground, p, air.speed > .15 ? p.heading : null, rig.w < rig.h, air); else stage.follow(dt, z.ground, p, p.speed > .3 && mode === 'free' ? p.heading : mode === 'carried' ? p.heading : null, rig.w < rig.h);
+    ambience(dt); stage.render(dt, now, flying ? {x: p.x, y: p.y - .8, z: p.z, floor: air.floorY} : p); layoutOptions();
   }
   let nextCall = 3; function ambience(dt) { nextCall -= dt; if (nextCall > 0) return; const list = zone.spec.ambient || [['bird', 2, .35], ['bird', 2, .3]], [name, variants, gain] = list[Math.floor(Math.random() * list.length)]; nextCall = 4 + Math.random() * 7; if (!sound.speaking) sound.effect(name, {variants, gain, pan: Math.random() * 1.6 - .8}); }
 
   // ---------- واجهة الاستدعاء من game.js
   const api = {
-    enter, HUB, goTo, banner, curtain, refresh, get z() { return z; }, get zone() { return zone; }, get bear() { return bear; }, stage, pause,
+    enter, HUB, goTo, toBird, land, footing, openMap, get rings() { return rings; }, get flyer() { return flyer; }, banner, curtain, refresh, get z() { return z; }, get zone() { return zone; }, get bear() { return bear; }, stage, pause,
     scene(on) { mode = on ? 'scene' : 'free'; refresh(); placeMarker(); },
     hint: () => showTrail(),
     award: () => onAward(), home: () => onHome(),
@@ -425,7 +496,7 @@ function createPlay({quality, onAward, onHome}) {
     state: () => ({zone: z?.index, mode, done: save.data.done, review, x: p.x, y: p.y, z: p.z, air: p.air, goal: goal() && {x: goal().x, z: goal().z}, task: active?.task.id || null, solved: active?.solved || false, near: near?.label || null, auto: !!auto, ms: frameMs, scale: stage.scale, calls: stage.renderer.info.render.calls, triangles: stage.renderer.info.render.triangles, geometries: stage.renderer.info.memory.geometries, textures: stage.renderer.info.memory.textures, treasures: treasures.length, camera: [stage.camera.position.x, stage.camera.position.y, stage.camera.position.z]}),
     replay() { if (active) listen(...active.replay); else listen(z?.index === HUB || !zone ? 'go' : 'next'); },
     stop() { running = false; cancelAnimationFrame(handle); clear(); sound.stop(); leaveTask(); token++; },
-    dispose() { api.stop(); disposed = true; off.forEach(f => f()); z?.end(); Kit.dispose(bear.root); stage.dispose(); document.body.classList.remove('roaming', 'in-task'); },
+    dispose() { api.stop(); disposed = true; off.forEach(f => f()); z?.end(); Kit.dispose(bear.root); Kit.dispose(bird.root); stage.dispose(); document.body.classList.remove('roaming', 'in-task', 'flying'); },
   };
   return api;
 }

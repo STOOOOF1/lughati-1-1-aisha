@@ -206,6 +206,22 @@ progress::-webkit-progress-value{background:#6fc31d;border-radius:12px}
 #award .row{gap:14px}
 body.in-task :is(#letters,#banner){display:none}
 
+/* الطائر الصغير */
+#bird,#down{position:absolute}
+#bird{left:calc(max(4%,env(safe-area-inset-left)) + clamp(104px,19vmin,150px) + 74px);bottom:max(4.5%,env(safe-area-inset-bottom));width:clamp(58px,10vmin,74px);font-size:clamp(28px,5vmin,36px);background:linear-gradient(#5cc4ff,#1f8fdc);color:#fff;box-shadow:0 4px 0 #14649c,0 6px 9px #18366140}
+#bird img{width:82%}.flying #bird{background:linear-gradient(#fff4d6,#ffd98a);box-shadow:0 4px 0 #d99a3a,0 6px 9px #18366140}
+#bird.fresh{animation:nudge 1.8s infinite}
+#down{display:none;right:calc(max(4%,env(safe-area-inset-right)) + clamp(80px,14vmin,112px) + 14px);bottom:max(4.5%,env(safe-area-inset-bottom));width:clamp(68px,12vmin,92px);font-size:32px;touch-action:none}
+#down svg{transform:rotate(-90deg)}
+.flying.roaming #down{display:inline-flex}
+body:not(.roaming) :is(#bird,#down){display:none}
+#side{display:grid;gap:8px;justify-items:end}
+#map{background:linear-gradient(#ffe37a,#ffbd2e);border:3px solid #fff}
+.isles{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}@media(max-width:480px){.isles button:not(:last-child){flex-wrap:wrap;gap:2px 7px;font-size:16px}.isles button:not(:last-child) small{flex-basis:100%;padding-inline-start:39px}}.isles button{min-height:62px;justify-content:flex-start;gap:8px;padding:6px 10px;font-size:17px;text-align:start;line-height:1.25}
+.isles span{flex:1}.isles b{display:grid;place-items:center;flex:none;width:32px;height:32px;border-radius:50%;background:#0873b8;color:#fff;font-weight:400}.isles img{width:28px}.isles small{font-size:13px;opacity:.75}
+.isles button:last-child{grid-column:1/-1;justify-content:center}.isles button:last-child span{flex:none}.isles .selected b{background:#fff;color:#127dbd}
+@media(max-aspect-ratio:9/10){#bird{left:max(4%,env(safe-area-inset-left));bottom:calc(max(4.5%,env(safe-area-inset-bottom)) + clamp(104px,19vmin,150px) + 74px)}#side{top:calc(var(--top) + 126px)}}
+
 /* الحقوق على الشاشة الأولى: شريط في الأسفل، وثلاثة أسطر تحت النموذج في الجوال الطولي */
 #rights{direction:rtl;position:fixed;bottom:max(8px,env(safe-area-inset-bottom));left:50%;transform:translateX(-50%);display:flex;gap:4px 22px;white-space:nowrap;background:#163b66e0;color:#fff;border:2px solid #fff;border-radius:22px;padding:3px 20px;font-size:clamp(13px,1.35vw,19px);line-height:1.5}
 #rights :is(b,a){font-weight:400;color:#ffe37a;user-select:text;unicode-bidi:isolate}

@@ -130,11 +130,13 @@ function createStage(host, quality) {
     return false;
   }
   // focus: موضع الدب. heading: اتجاه حركته أو null.
-  function follow(dt, ground, focus, heading, portrait) {
-    rig.idle += dt;
-    if (heading !== null && rig.idle > 1.4) { const d = wrap(heading + Math.PI - rig.yaw); if (Math.abs(d) < 2.5) rig.yaw += d * Math.min(1, dt * 1.15); }
-    const want = rig.dist * (portrait ? 1.22 : 1), fx = focus.x, fy = focus.y + 1.35, fz = focus.z, cp = Math.cos(rig.pitch);
-    const dx = Math.sin(rig.yaw) * cp, dy = Math.sin(rig.pitch), dz = Math.cos(rig.yaw) * cp;
+  // air: حالة الطيران؛ تنخفض النظرة عند النزول، وتبتعد الكاميرا ويتسع المشهد مع السرعة.
+  function follow(dt, ground, focus, heading, portrait, air = null) {
+    rig.idle += dt; rig.tilt = damp(rig.tilt || 0, air ? Math.max(-.22, Math.min(.34, -air.climb * .035)) : 0, 2.6, dt); rig.rush = damp(rig.rush || 0, air ? air.speed : 0, 2, dt);
+    const fov = (camera.aspect < 1 ? 56 : 48) + (calm() ? 0 : rig.rush * 7); if (Math.abs(fov - camera.fov) > .05) { camera.fov = fov; camera.updateProjectionMatrix(); }
+    if (heading !== null && rig.idle > (air ? .8 : 1.4)) { const d = wrap(heading + Math.PI - rig.yaw); if (Math.abs(d) < 2.6) rig.yaw += Math.max(-1.5, Math.min(1.5, d * (air ? 1.35 : 1.15))) * dt; }
+    const pitch = Math.max(.05, Math.min(1.2, rig.pitch + rig.tilt)), want = rig.dist * (portrait ? 1.22 : 1) * (air ? .84 : 1) + rig.rush * 1.3, fx = focus.x, fy = focus.y + (air ? .3 : 1.35), fz = focus.z, cp = Math.cos(pitch);
+    const dx = Math.sin(rig.yaw) * cp, dy = Math.sin(pitch), dz = Math.cos(rig.yaw) * cp;
     let free = want;
     for (let i = 3; i <= 16; i++) { const d = want * i / 16; if (blocked(ground, fx + dx * d, fy + dy * d, fz + dz * d)) { free = Math.max(2.2, want * (i - 1) / 16 - .2); break; } }
     rig.near = free < rig.near ? damp(rig.near, free, 18, dt) : damp(rig.near, free, 2.6, dt);
@@ -193,7 +195,7 @@ function createStage(host, quality) {
       Kit.focus.value.set((q.x + 1) / 2 * buffer.width, (q.y + 1) / 2 * buffer.height, depth - 1.1, rig.mode === 'follow' ? buffer.height * 1.5 / depth : 0); }
     // تثبيت الظل على شبكة البكسل حتى لا يرتجف
     const step = span * 2 / sun.shadow.mapSize.x, fx = Math.round(focus.x / step) * step, fz = Math.round(focus.z / step) * step;
-    sun.target.position.set(fx, focus.y, fz); sun.position.set(fx + sunWay.x * 50, focus.y + sunWay.y * 50, fz + sunWay.z * 50);
+    const fy = focus.floor ?? focus.y; sun.target.position.set(fx, fy, fz); sun.position.set(fx + sunWay.x * 50, fy + sunWay.y * 50, fz + sunWay.z * 50);
     renderer.info.reset(); renderer.render(scene, camera);
   }
   function dispose() { if (backdrop) Kit.dispose(backdrop); seaMat.uniforms.depth.value?.dispose(); Kit.dispose(scene); renderer.dispose(); renderer.forceContextLoss(); canvas.remove(); }

@@ -1,6 +1,6 @@
 // تحميل اللعبة على الجهاز وتثبيتها أيقونةً. لا يعمل في الملف الواحد ولا من file://، فهما بلا إنترنت أصلًا.
 (() => {
-  const size = 4.9, fileSize = 6.3; // ميجابايت، يحدّثهما bundle.py
+  const size = 4.9, fileSize = 6.4; // ميجابايت، يحدّثهما bundle.py
   const device = navigator.serviceWorker, local = /^(localhost|127\.)/.test(location.hostname) && !location.search.includes('app'); // الخادم المحلي: ?app للتجربة
   if (window.embeddedAssets || location.protocol === 'file:' || !device || !window.isSecureContext || local) return;
   const installed = () => navigator.standalone || ['fullscreen', 'standalone'].some(m => matchMedia(`(display-mode:${m})`).matches) && !document.fullscreenElement;

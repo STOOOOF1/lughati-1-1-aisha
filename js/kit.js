@@ -181,7 +181,7 @@ const Kit = (() => {
       }
       for (const [key, parts] of map) {
         const mesh = new T.Mesh(this.geometry(parts), mat);
-        mesh.castShadow = !key.endsWith('s'); mesh.receiveShadow = true; mesh.matrixAutoUpdate = false;
+        mesh.castShadow = !key.endsWith('s'); mesh.receiveShadow = true; mesh.matrixAutoUpdate = false; mesh.userData.small = key.endsWith('s');
         group.add(mesh);
       }
       return group;

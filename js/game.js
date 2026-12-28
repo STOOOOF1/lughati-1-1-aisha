@@ -15,7 +15,7 @@ $('#full').onclick = async () => { try { if (document.fullscreenElement) await d
 function dialog(html) { $('#content').innerHTML = html; if (!modal.open) modal.showModal(); }
 $('#close').onclick = () => modal.close();
 $('#help').onclick = () => {
-  dialog('<h2>كيف ألعب؟</h2><ol class="how"><li>' + image('star') + 'اتبع النجمة، أو اضغط زرّها ليمشي الدب إليها.</li><li>' + icon('volume') + 'استمع إلى السؤال.</li><li>' + icon('hand') + 'اضغط الإجابة، وشاهد ما يتغيّر في الوادي!</li><li>' + icon('library') + 'أعد الصفحات التسع إلى الكتاب لتأخذ شهادتك.</li></ol><p class="keys">على الحاسوب: الأسهم أو WASD للمشي، والمسافة للقفز، وE للتفاعل.</p><button class="green" id="understood">فهمت</button>');
+  dialog('<h2>كيف ألعب؟</h2><ol class="how"><li>' + image('star') + 'اتبع النجمة، أو اضغط زرّها ليمشي الدب إليها.</li><li>' + icon('volume') + 'استمع إلى السؤال.</li><li>' + icon('hand') + 'اضغط الإجابة، وشاهد ما يتغيّر في الوادي!</li><li>' + icon('library') + 'أعد الصفحات التسع إلى الكتاب لتأخذ شهادتك.</li><li>' + icon('wings') + 'تحوّل إلى طائر صغير وتجوّل في الوادي كله.</li></ol><p class="keys">على الحاسوب: الأسهم أو WASD للمشي، والمسافة للقفز، وE للتفاعل، وF للطائر. وفي الطيران: المسافة للصعود، وShift للنزول.</p><button class="green" id="understood">فهمت</button>');
   $('#understood').onclick = () => modal.close(); sound.play('welcome', 'name', 'go', 'guide', 'goal');
 };
 modal.onclose = () => { if (screen === 'start') sound.stop(); };

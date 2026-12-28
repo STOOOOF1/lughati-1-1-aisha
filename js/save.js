@@ -2,7 +2,7 @@
 function createSave(storage, onFail = () => {}) {
   const key = 'lughati-progress-v2', old = 'lughati-progress';
   const number = (value, low, high, fallback) => Number.isFinite(value) ? Math.max(low, Math.min(high, value)) : fallback;
-  const blank = {name: '', done: 0, letters: {}, words: [], quills: [], wear: {}, intro: false};
+  const blank = {name: '', done: 0, letters: {}, words: [], quills: [], wear: {}, intro: false, flew: false};
   const data = {v: 2, ...structuredCopy(blank), quality: 1, muted: false, voiceLevel: 95, natureLevel: 52, effectsLevel: 70, calm: null};
   let failed = false;
   function structuredCopy(value) { return JSON.parse(JSON.stringify(value)); }

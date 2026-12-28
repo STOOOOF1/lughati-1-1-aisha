@@ -79,7 +79,7 @@ Zones[9] = {
       halo.lookAt(z.stage.camera.position); halo.material.opacity = .35 + .4 * Engine.locate(done()).stage / 9 + Math.sin(t * 1.4) * .06;
       loose.rotation.y = t * .25; flying.forEach((m, i) => { const a = i / 9 * 6.283; m.visible = i >= stageNow(); m.position.set(Math.sin(a) * (3.4 + Math.sin(t + i) * .4), Math.sin(t * 1.2 + i * 2) * .7, Math.cos(a) * 3.4); m.rotation.set(Math.sin(t * 1.3 + i) * .7, a + t * .3, Math.cos(t + i) * .5); });
       gates.forEach(g => { if (g.veil.visible) g.veil.material.opacity = .72 + Math.sin(t * 2.2 + g.i) * .2; });
-      if (leaving) return; for (const g of gates) if (g.i <= stageNow()) { const x = Math.sin(g.a) * 20.4, zz = Math.cos(g.a) * 20.4; if (Math.hypot(z.player.x - x, z.player.z - zz) < 1.15) { leaving = true; visit(g.i); } }
+      if (leaving) return; for (const g of gates) if (g.i <= stageNow()) { const x = Math.sin(g.a) * 20.4, zz = Math.cos(g.a) * 20.4; if (Math.hypot(z.player.x - x, z.player.z - zz) < 1.15 && z.player.y < ground.height(x, zz) + 3.4) { leaving = true; visit(g.i); } }
     });
     // ---- الحديقة والأسرار: ريش النسخ المجموعة على رف
     z.scatter(['tree-1-a', 'tree-7-a', 'tree-1-b', 'tree-6-a'], 17, {from: 22, to: 31, s: [1.3, 2], solid: .3, sway: .5, clear: 1.3});

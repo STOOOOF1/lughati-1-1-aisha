@@ -211,6 +211,22 @@ progress::-webkit-progress-value{background:#6fc31d;border-radius:12px}
 #award .row{gap:14px}
 body.in-task :is(#letters,#banner){display:none}
 
+/* الطائر الصغير */
+#bird,#down{position:absolute}
+#bird{left:calc(max(4%,env(safe-area-inset-left)) + clamp(104px,19vmin,150px) + 74px);bottom:max(4.5%,env(safe-area-inset-bottom));width:clamp(58px,10vmin,74px);font-size:clamp(28px,5vmin,36px);background:linear-gradient(#5cc4ff,#1f8fdc);color:#fff;box-shadow:0 4px 0 #14649c,0 6px 9px #18366140}
+#bird img{width:82%}.flying #bird{background:linear-gradient(#fff4d6,#ffd98a);box-shadow:0 4px 0 #d99a3a,0 6px 9px #18366140}
+#bird.fresh{animation:nudge 1.8s infinite}
+#down{display:none;right:calc(max(4%,env(safe-area-inset-right)) + clamp(80px,14vmin,112px) + 14px);bottom:max(4.5%,env(safe-area-inset-bottom));width:clamp(68px,12vmin,92px);font-size:32px;touch-action:none}
+#down svg{transform:rotate(-90deg)}
+.flying.roaming #down{display:inline-flex}
+body:not(.roaming) :is(#bird,#down){display:none}
+#side{display:grid;gap:8px;justify-items:end}
+#map{background:linear-gradient(#ffe37a,#ffbd2e);border:3px solid #fff}
+.isles{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}@media(max-width:480px){.isles button:not(:last-child){flex-wrap:wrap;gap:2px 7px;font-size:16px}.isles button:not(:last-child) small{flex-basis:100%;padding-inline-start:39px}}.isles button{min-height:62px;justify-content:flex-start;gap:8px;padding:6px 10px;font-size:17px;text-align:start;line-height:1.25}
+.isles span{flex:1}.isles b{display:grid;place-items:center;flex:none;width:32px;height:32px;border-radius:50%;background:#0873b8;color:#fff;font-weight:400}.isles img{width:28px}.isles small{font-size:13px;opacity:.75}
+.isles button:last-child{grid-column:1/-1;justify-content:center}.isles button:last-child span{flex:none}.isles .selected b{background:#fff;color:#127dbd}
+@media(max-aspect-ratio:9/10){#bird{left:max(4%,env(safe-area-inset-left));bottom:calc(max(4.5%,env(safe-area-inset-bottom)) + clamp(104px,19vmin,150px) + 74px)}#side{top:calc(var(--top) + 126px)}}
+
 /* الحقوق على الشاشة الأولى: شريط في الأسفل، وثلاثة أسطر تحت النموذج في الجوال الطولي */
 #rights{direction:rtl;position:fixed;bottom:max(8px,env(safe-area-inset-bottom));left:50%;transform:translateX(-50%);display:flex;gap:4px 22px;white-space:nowrap;background:#163b66e0;color:#fff;border:2px solid #fff;border-radius:22px;padding:3px 20px;font-size:clamp(13px,1.35vw,19px);line-height:1.5}
 #rights :is(b,a){font-weight:400;color:#ffe37a;user-select:text;unicode-bidi:isolate}
@@ -898,6 +914,7 @@ THE SOFTWARE.
 <symbol id="cross" viewBox="0 0 24 24"><path d="M6 6l12 12m0-12L6 18"/></symbol>
 <symbol id="home" viewBox="0 0 24 24"><path d="M2 11 12 3l10 8m-17-1v11h5v-7h4v7h5V10"/></symbol>
 <symbol id="hand" viewBox="0 0 24 24"><path d="M8 12V5a2 2 0 0 1 4 0v5m0 0V8a2 2 0 0 1 4 0v3m0 0a2 2 0 0 1 4 0v3c0 5-3 7-7 7-4 0-5-2-7-5l-2-3c-1-2 1-3 3-1l1 1" fill="none"/></symbol>
+<symbol id="wings" viewBox="0 0 24 24"><path fill="currentColor" stroke="none" d="M22.500 8.300 19.700 7a3.800 3.800 0 0 0-7-.4L4.300 1.900c-.3 3.600.6 6 2.600 7.700L1.500 11c1.300 2 3 3.100 5.200 3.400l-3.900 4.900c3 .4 5.500-.2 7.600-1.700 4.600 1 9.300-2 9.300-6.900Z"/><circle cx="16.700" cy="8" r="1" fill="#fff" stroke="none"/></symbol>
 <symbol id="library" viewBox="0 0 24 24"><path d="M12 6c-3-2-6-2-9-1v14c3-1 6-1 9 1 3-2 6-2 9-1V5c-3-1-6-1-9 1Zm0 0v14"/></symbol>
 <symbol id="camera" viewBox="0 0 24 24"><path d="M4 12a8 8 0 1 0 3-6.200M4 4v5h5"/><circle cx="12" cy="12" r="2.200" fill="currentColor"/></symbol>
 </svg>
@@ -923,9 +940,11 @@ THE SOFTWARE.
 <div id="actions" class="row" hidden></div>
 <div id="letters" hidden></div>
 <div id="banner" role="status" hidden></div>
-<div id="side"><button id="review" type="button" hidden>راجع الأنشطة</button></div>
+<div id="side"><button id="map" type="button" hidden>خريطة الوادي</button><button id="review" type="button" hidden>راجع الأنشطة</button></div>
 <div id="stick" aria-hidden="true"><div></div></div>
 <button id="recenter" class="circle" type="button" aria-label="الكاميرا خلف الدب"><svg><use href="#camera"/></svg></button>
+<button id="bird" class="circle" type="button" aria-label="تحوّل إلى طائر"></button>
+<button id="down" class="circle" type="button" aria-label="انزل"><svg><use href="#arrow"/></svg></button>
 <button id="act" type="button" hidden><svg><use href="#hand"/></svg><span></span></button>
 <button id="jump" class="circle" type="button" aria-label="اقفز"><svg><use href="#arrow"/></svg></button>
 <button id="skip" type="button" hidden>تخطَّ<svg><use href="#arrow"/></svg></button>
@@ -1112,7 +1131,7 @@ const Engine = (() => {
 function createSave(storage, onFail = () => {}) {
   const key = 'lughati-progress-v2', old = 'lughati-progress';
   const number = (value, low, high, fallback) => Number.isFinite(value) ? Math.max(low, Math.min(high, value)) : fallback;
-  const blank = {name: '', done: 0, letters: {}, words: [], quills: [], wear: {}, intro: false};
+  const blank = {name: '', done: 0, letters: {}, words: [], quills: [], wear: {}, intro: false, flew: false};
   const data = {v: 2, ...structuredCopy(blank), quality: 1, muted: false, voiceLevel: 95, natureLevel: 52, effectsLevel: 70, calm: null};
   let failed = false;
   function structuredCopy(value) { return JSON.parse(JSON.stringify(value)); }
@@ -2369,7 +2388,7 @@ const Kit = (() => {
       }
       for (const [key, parts] of map) {
         const mesh = new T.Mesh(this.geometry(parts), mat);
-        mesh.castShadow = !key.endsWith('s'); mesh.receiveShadow = true; mesh.matrixAutoUpdate = false;
+        mesh.castShadow = !key.endsWith('s'); mesh.receiveShadow = true; mesh.matrixAutoUpdate = false; mesh.userData.small = key.endsWith('s');
         group.add(mesh);
       }
       return group;
@@ -2909,11 +2928,13 @@ function createStage(host, quality) {
     return false;
   }
   // focus: موضع الدب. heading: اتجاه حركته أو null.
-  function follow(dt, ground, focus, heading, portrait) {
-    rig.idle += dt;
-    if (heading !== null && rig.idle > 1.4) { const d = wrap(heading + Math.PI - rig.yaw); if (Math.abs(d) < 2.5) rig.yaw += d * Math.min(1, dt * 1.15); }
-    const want = rig.dist * (portrait ? 1.22 : 1), fx = focus.x, fy = focus.y + 1.35, fz = focus.z, cp = Math.cos(rig.pitch);
-    const dx = Math.sin(rig.yaw) * cp, dy = Math.sin(rig.pitch), dz = Math.cos(rig.yaw) * cp;
+  // air: حالة الطيران؛ تنخفض النظرة عند النزول، وتبتعد الكاميرا ويتسع المشهد مع السرعة.
+  function follow(dt, ground, focus, heading, portrait, air = null) {
+    rig.idle += dt; rig.tilt = damp(rig.tilt || 0, air ? Math.max(-.22, Math.min(.34, -air.climb * .035)) : 0, 2.6, dt); rig.rush = damp(rig.rush || 0, air ? air.speed : 0, 2, dt);
+    const fov = (camera.aspect < 1 ? 56 : 48) + (calm() ? 0 : rig.rush * 7); if (Math.abs(fov - camera.fov) > .05) { camera.fov = fov; camera.updateProjectionMatrix(); }
+    if (heading !== null && rig.idle > (air ? .8 : 1.4)) { const d = wrap(heading + Math.PI - rig.yaw); if (Math.abs(d) < 2.6) rig.yaw += Math.max(-1.5, Math.min(1.5, d * (air ? 1.35 : 1.15))) * dt; }
+    const pitch = Math.max(.05, Math.min(1.2, rig.pitch + rig.tilt)), want = rig.dist * (portrait ? 1.22 : 1) * (air ? .84 : 1) + rig.rush * 1.3, fx = focus.x, fy = focus.y + (air ? .3 : 1.35), fz = focus.z, cp = Math.cos(pitch);
+    const dx = Math.sin(rig.yaw) * cp, dy = Math.sin(pitch), dz = Math.cos(rig.yaw) * cp;
     let free = want;
     for (let i = 3; i <= 16; i++) { const d = want * i / 16; if (blocked(ground, fx + dx * d, fy + dy * d, fz + dz * d)) { free = Math.max(2.2, want * (i - 1) / 16 - .2); break; } }
     rig.near = free < rig.near ? damp(rig.near, free, 18, dt) : damp(rig.near, free, 2.6, dt);
@@ -2972,7 +2993,7 @@ function createStage(host, quality) {
       Kit.focus.value.set((q.x + 1) / 2 * buffer.width, (q.y + 1) / 2 * buffer.height, depth - 1.1, rig.mode === 'follow' ? buffer.height * 1.5 / depth : 0); }
     // تثبيت الظل على شبكة البكسل حتى لا يرتجف
     const step = span * 2 / sun.shadow.mapSize.x, fx = Math.round(focus.x / step) * step, fz = Math.round(focus.z / step) * step;
-    sun.target.position.set(fx, focus.y, fz); sun.position.set(fx + sunWay.x * 50, focus.y + sunWay.y * 50, fz + sunWay.z * 50);
+    const fy = focus.floor ?? focus.y; sun.target.position.set(fx, fy, fz); sun.position.set(fx + sunWay.x * 50, fy + sunWay.y * 50, fz + sunWay.z * 50);
     renderer.info.reset(); renderer.render(scene, camera);
   }
   function dispose() { if (backdrop) Kit.dispose(backdrop); seaMat.uniforms.depth.value?.dispose(); Kit.dispose(scene); renderer.dispose(); renderer.forceContextLoss(); canvas.remove(); }
@@ -3028,6 +3049,151 @@ function createWalker() {
 }
 
 </script>
+<script>// الطائر الصغير: شكله، وفيزياء طيرانه، وحلقات السماء.
+// يلبس وشاح الدب نفسه، فيعرف الطفل أنه هو.
+function createBird({scarf = 0} = {}) {
+  const T = window.THREE, sun = 0xffc02e, deep = 0xf2762e, belly = 0xfff3d6, dark = 0x2c1a14, beak = 0xe9542c, gold = 0xe9702c;
+  const root = new T.Group(), body = new T.Group(); root.add(body);
+  const part = (parent, draw, x = 0, y = 0, z = 0) => { const m = Kit.build(draw); m.position.set(x, y, z); parent.add(m); return m; };
+  // الأصل في مركز الجسم، والمنقار نحو +z
+  part(body, b => {
+    b.sphere(.42, sun, {sx: .92, sy: .88, sz: 1.22, seg: 18}); b.sphere(.36, belly, {y: -.1, z: .1, sx: .86, sy: .8, sz: 1.12, seg: 14});
+    b.sphere(.37, sun, {y: .3, z: .36, seg: 18}); b.sphere(.2, belly, {y: .2, z: .57, sx: 1.25, sy: .8, sz: .72, seg: 12});
+    b.cone(.1, .27, beak, {y: .27, z: .8, rx: Math.PI / 2, seg: 10});
+    for (const s of [-1, 1]) { b.sphere(.078, dark, {x: s * .19, y: .38, z: .65, sy: 1.2, sz: .6}); b.sphere(.028, 0xffffff, {x: s * .19 + .025, y: .42, z: .695}); b.sphere(.07, 0xff9c8c, {x: s * .28, y: .24, z: .58, sz: .5}); }
+    for (const [x, h, a] of [[0, .3, -.5], [.05, .23, -.8], [-.05, .23, -.25]]) b.cone(.055, h, deep, {x, y: .7, z: .28, rx: a, seg: 7});
+  });
+  const tail = part(body, b => { for (const s of [-1, 0, 1]) b.sphere(.13, s ? deep : sun, {x: s * .11, z: -.27, sy: .2, sz: 2.3, ry: s * .3, seg: 10}); }, 0, .04, -.42);
+  const legs = part(body, b => { for (const s of [-1, 1]) { b.cyl(.024, .024, .2, gold, {x: s * .14, y: -.1}); b.sphere(.07, gold, {x: s * .14, y: -.2, z: .05, sy: .35, sz: 1.5}); } }, 0, -.32, 0);
+  const wings = [-1, 1].map(s => {
+    const near = new T.Group(); near.position.set(s * .3, .12, .06); body.add(near);
+    // جناح عريض: كتف، ثم ريش مروحي يتدرج إلى الطرف
+    part(near, b => { b.sphere(.34, sun, {x: s * .25, sx: 1.1, sy: .24, sz: 1.05, seg: 14}); for (let i = 0; i < 3; i++) b.sphere(.17, i % 2 ? sun : deep, {x: s * (.08 + i * .19), y: -.02, z: -.32, sx: .72, sy: .2, sz: 1.55, seg: 9}); });
+    const far = new T.Group(); far.position.set(s * .52, 0, 0); near.add(far);
+    part(far, b => { b.sphere(.27, sun, {x: s * .14, z: .02, sx: 1.15, sy: .2, sz: .95, seg: 12}); for (let i = 0; i < 4; i++) b.sphere(.15, i % 2 ? sun : deep, {x: s * (.12 + i * .11), y: -.015, z: -.27 + i * .075, sx: .62, sy: .2, sz: 1.85, ry: -s * (.2 + i * .34), seg: 9}); });
+    return {s, near, far};
+  });
+  let neck = null, ribbon = null, tint;
+  function wear({scarf: next = 0} = {}) {
+    if (next === tint) return; tint = next; const color = SCARVES[tint] ?? SCARVES[0]; for (const m of [neck, ribbon]) if (m) { m.geometry.dispose(); m.removeFromParent(); }
+    neck = part(body, b => { b.torus(.31, .085, color, {y: .12, z: .27, rx: Math.PI / 2 - .62, seg: 18}); });
+    ribbon = part(body, b => { b.box(.13, .03, .5, color, {z: -.25, r: .01}); for (const s of [-1, 1]) b.box(.065, .03, .15, color, {x: s * .034, z: -.55, ry: -s * .4, r: .01}); }, 0, .34, .1);
+  }
+  wear({scarf});
+  const shadow = Kit.board(1.5, 1.5, (c, w) => { const g = c.createRadialGradient(w/2, w/2, w * .05, w/2, w/2, w/2); g.addColorStop(0, 'rgba(30,26,40,.6)'); g.addColorStop(.6, 'rgba(30,26,40,.34)'); g.addColorStop(1, 'rgba(30,26,40,0)'); c.fillStyle = g; c.fillRect(0, 0, w, w); }, {density: 40});
+  shadow.rotation.x = -Math.PI / 2; shadow.material.depthWrite = false; shadow.renderOrder = 1; root.add(shadow);
+  const damp = (a, b, k, dt) => a + (b - a) * (1 - Math.exp(-k * dt));
+  let phase = 0, open = 1, power = 1, bank = 0, pitch = 0, twirl = 0;
+  return {
+    root, body, wear, cheer() { twirl = 1; },
+    // state: {speed 0..1.4, climb م/ث, turn راديان/ث, perched, floorY}. تعيد true عند كل خفقة قوية.
+    update(dt, t, {speed = 0, climb = 0, turn = 0, perched = false, floorY = 0} = {}) {
+      // يخفق عند الصعود والبدء والتحويم، وينزلق بجناحين مفرودين عند السرعة والنزول
+      const glide = !perched && climb < .8 && speed > .55 && (climb < -1.2 || Math.sin(t * 1.5) > .05);
+      power = damp(power, perched ? 0 : glide ? .1 : climb > 1 ? 1 : .72, 7, dt); open = damp(open, perched ? 0 : 1, 9, dt);
+      const before = Math.sin(phase); phase += dt * (perched ? 0 : climb > 1 ? 19 : 14); const beat = Math.sin(phase);
+      for (const w of wings) {
+        w.near.rotation.z = w.s * (open * (.12 + beat * .95 * power) - (1 - open) * 1.15); w.near.rotation.y = w.s * ((1 - open) * 1.05 + (climb < -3 ? .45 : 0) * open);
+        w.far.rotation.z = w.s * (open * (.06 + Math.sin(phase - .9) * .7 * power) - (1 - open) * .25); w.far.rotation.y = w.s * (1 - open) * .75;
+      }
+      bank = damp(bank, Math.max(-.85, Math.min(.85, -turn * .3)) * Math.min(1, speed * 1.4), 7, dt); pitch = damp(pitch, perched ? -.12 : Math.max(-.6, Math.min(.8, -climb * .075)) + speed * .1, 6, dt);
+      twirl = Math.max(0, twirl - dt * 1.5); body.rotation.set(pitch, 0, bank + twirl * twirl * (3 - 2 * twirl) * Math.PI * 2);
+      body.position.y = perched ? Math.max(0, Math.sin(t * 3.1)) * .03 : -beat * .07 * power;
+      tail.rotation.set(-pitch * .3 + (perched ? .25 : .05) + Math.sin(t * 2.3) * .05, 0, bank * .35); legs.rotation.x = damp(legs.rotation.x, perched ? 0 : 1.35, 8, dt);
+      ribbon.rotation.set(.3 - speed * .25 + Math.sin(t * 9) * .1 * (.4 + speed), Math.sin(t * 5.3) * .16 - turn * .1, 0);
+      const gap = Math.max(0, root.position.y - floorY); shadow.position.y = .05 - gap; shadow.scale.setScalar(Math.max(.7, 1.15 - gap * .02)); shadow.material.opacity = Math.max(.5, 1 - gap * .03);
+      return before < .95 && beat >= .95 && power > .5;
+    },
+  };
+}
+
+/* الطيران. الطائر يتجه دائمًا حيث ينظر: العصا تختار الاتجاه، فينعطف بميلان ويسرع.
+   يعلو وحده فوق ما أمامه، ولا يسقط، ولا يعلق. */
+function createFlyer(p) {
+  const TOP = 11, RADIUS = .5, damp = (a, b, k, dt) => a + (b - a) * (1 - Math.exp(-k * dt)), wrap = a => Math.atan2(Math.sin(a), Math.cos(a));
+  const f = {speed: 0, turn: 0, climb: 0, perched: false, floorY: 0, edge: false, near: false};
+  let sky = null;
+  // سقوف البيوت أعلى من صناديق تصادمها، فتُقرأ من الرسم نفسه: أعلى نقطة في كل نصف متر فوق صندوق كبير.
+  function survey(ground, cells) {
+    const step = .5, n = Math.ceil(ground.size / step), half = ground.size / 2, base = new Float32Array(n * n).fill(-99), roof = new Float32Array(n * n).fill(-99); let peak = 6;
+    const cell = v => Math.floor((v + half) / step);
+    for (const o of ground.colliders) {
+      const r = o.r ?? Math.hypot(o.hw, o.hd); if (o.y1 < 60) peak = Math.max(peak, o.y1); if ((o.r ?? Math.min(o.hw, o.hd)) < .8 || o.moving) continue;
+      for (let j = Math.max(0, cell(o.z - r)); j <= Math.min(n - 1, cell(o.z + r)); j++) for (let i = Math.max(0, cell(o.x - r)); i <= Math.min(n - 1, cell(o.x + r)); i++)
+        if (ground.inside(o, (i + .5) * step - half, (j + .5) * step - half, .1)) base[j * n + i] = Math.max(base[j * n + i], o.y1);
+    }
+    for (const mesh of cells.children) {
+      const P = mesh.geometry.attributes.position.array, S = mesh.geometry.attributes.sway.array, I = mesh.geometry.index.array;
+      for (let t = 0; t < I.length; t += 3) {
+        const a = I[t], b = I[t + 1], c = I[t + 2]; if (S[a] + S[b] + S[c] > 0) continue;
+        const ax = P[a*3], ay = P[a*3+1], az = P[a*3+2], ux = P[b*3] - ax, uy = P[b*3+1] - ay, uz = P[b*3+2] - az, vx = P[c*3] - ax, vy = P[c*3+1] - ay, vz = P[c*3+2] - az;
+        if (Math.max(ay, ay + uy, ay + vy) < 1) continue; const m = Math.min(16, Math.max(1, Math.ceil(Math.max(Math.hypot(ux, uz), Math.hypot(vx, vz), Math.hypot(ux - vx, uz - vz)) / step)));
+        for (let i = 0; i <= m; i++) for (let j = 0; j <= m - i; j++) { const u = i / m, v = j / m, gx = cell(ax + ux * u + vx * v), gz = cell(az + uz * u + vz * v); if (gx < 0 || gz < 0 || gx >= n || gz >= n) continue;
+          const k = gz * n + gx, y = ay + uy * u + vy * v; if (base[k] > -99 && y > base[k] && y < base[k] + 6 && y > roof[k]) roof[k] = y; }
+      }
+    }
+    for (const y of roof) peak = Math.max(peak, y);
+    sky = {ceiling: Math.min(44, peak + 9), roofAt(x, z) { const i = cell(x), j = cell(z); return i < 0 || j < 0 || i >= n || j >= n ? -99 : roof[j * n + i]; }, baseAt(x, z) { const i = cell(x), j = cell(z); return i < 0 || j < 0 || i >= n || j >= n ? -99 : base[j * n + i]; }};
+  }
+  // قمة ما يسد الارتفاع y عند (x, z)، أو الأرض أو الماء.
+  function top(ground, x, z, y, pad = RADIUS) {
+    let h = Math.max(ground.height(x, z), WATER + .1);
+    for (const o of ground.colliders) if (o.on && o.y1 > h && o.y0 < y + .4 && ground.inside(o, x, z, pad)) h = o.y1;
+    const roof = sky.roofAt(x, z); if (roof > h && y > sky.baseAt(x, z) - .8) h = roof;
+    return h;
+  }
+  // سطح يقف عليه تحت الارتفاع y
+  function under(ground, x, z, y) {
+    let h = Math.max(ground.height(x, z), WATER + .1); for (const o of ground.colliders) if (o.on && o.y1 > h && o.y1 <= y + .6 && ground.inside(o, x, z, .1)) h = o.y1;
+    const roof = sky.roofAt(x, z); return roof > h && roof <= y + .9 ? roof : h;
+  }
+  function start(heading) { Object.assign(f, {speed: .3, turn: 0, climb: 5.5, perched: false}); p.heading = heading; p.body = null; p.air = true; }
+  // wish: {x, z} طوله 0..1 أو null. lift: 1 صعود، -1 نزول.
+  function step(dt, ground, wish, lift) {
+    const want = wish ? Math.min(1, Math.hypot(wish.x, wish.z)) : 0, diff = want > .05 ? wrap(Math.atan2(wish.x, wish.z) - p.heading) : 0, quick = 2.9 + 2.6 * Math.max(0, 1 - f.speed);
+    f.turn = damp(f.turn, Math.max(-quick, Math.min(quick, diff * 4.5)), 9, dt); p.heading = wrap(p.heading + f.turn * dt);
+    // الغطس يزيد السرعة، والصعود ينقصها قليلًا، والانعطاف الحاد يبطئ
+    let aim = want * (1 - Math.min(.55, Math.abs(diff) * .28)) * (1 + Math.max(-.2, Math.min(.35, -f.climb * .045)));
+    const dx = Math.sin(p.heading), dz = Math.cos(p.heading); let rise = lift > 0 ? 8 : lift < 0 ? -8.5 : 0;
+    const here = top(ground, p.x, p.z, p.y, .3), low = under(ground, p.x, p.z, p.y); f.floorY = low; f.near = false;
+    if (lift >= 0 && f.speed > .12) { rise = Math.max(rise, (low + 1.15 - p.y) * 5); if (rise > 0 && !lift && p.y > low + 1.1) rise = 0; }
+    if (f.speed > .08 || want > .1) for (const d of [.9, 1.9, 3.2, 4.8]) { // يرى العقبة فيعلو قبلها
+      const h = top(ground, p.x + dx * d, p.z + dz * d, p.y); if (h < p.y - .55) continue; const need = h + 1 - p.y;
+      if (need < 16) { rise = Math.max(rise, Math.min(12, 3.5 + need * 2.4)); aim *= Math.max(.22, Math.min(1, d / (need * .9 + .6))); f.near = true; } break;
+    }
+    const left = sky.ceiling - p.y; if (rise > 0) rise *= Math.max(0, Math.min(1, left / 3));
+    f.speed = damp(f.speed, aim, aim > f.speed ? 2.6 : f.near ? 7 : 1.9, dt); f.climb = damp(f.climb, rise, rise * f.climb < 0 ? 8 : 5, dt);
+    let nx = p.x + dx * f.speed * TOP * dt, nz = p.z + dz * f.speed * TOP * dt; p.y += f.climb * dt;
+    const clear = (x, z) => top(ground, x, z, p.y) <= p.y + .12 || here > p.y + .12; // إن كان داخل جسم فليخرج
+    if (!clear(nx, nz)) { if (clear(nx, p.z)) nz = p.z; else if (clear(p.x, nz)) nx = p.x; else { nx = p.x; nz = p.z; f.speed *= Math.exp(-9 * dt); } }
+    p.x = nx; p.z = nz; if (here > p.y + .12) p.y += Math.min(here - p.y, 9 * dt);
+    // حافة العالم: يعود برفق
+    const far = Math.hypot(p.x, p.z), limit = ground.size / 2 + 9; f.edge = far > limit - 5; if (far > limit) { const k = 1 - Math.exp(-6 * dt), q = 1 + (limit / far - 1) * k; p.x *= q; p.z *= q; }
+    const ground2 = under(ground, p.x, p.z, p.y) + (WATER + .1 >= ground.height(p.x, p.z) ? .75 : .5); f.floorY = ground2 - .5;
+    if (p.y < ground2) { p.y = damp(p.y, ground2, 20, dt); if (f.climb < 0) f.climb = 0; }
+    f.perched = p.y < ground2 + .06 && f.speed < .1 && want < .1 && lift <= 0 && ground.height(p.x, p.z) > WATER;
+    p.vx = dx * f.speed * TOP; p.vz = dz * f.speed * TOP; p.vy = 0; p.speed = f.speed; p.floorY = f.floorY;
+  }
+  return {state: f, survey, step, start, top, get ceiling() { return sky?.ceiling || 20; }, clear() { sky = null; }, get ready() { return !!sky; }};
+}
+
+// ست حلقات ذهبية حول الجزيرة يعبرها الطائر. للمتعة فقط، ولا تُحفظ.
+function createRings(z, flyer) {
+  const T = window.THREE, n = 6, radius = z.ground.size * .3, spots = [], one = new T.Object3D(), shape = new T.TorusGeometry(1.5, .13, 7, 28);
+  const mesh = new T.InstancedMesh(shape, new T.MeshBasicMaterial({color: 0xffd23c}), n); mesh.frustumCulled = false; mesh.userData.own = true; z.root.add(mesh);
+  for (let i = 0; i < n; i++) {
+    const a = (i + .5) / n * Math.PI * 2, x = Math.sin(a) * radius, zz = Math.cos(a) * radius; let h = 0;
+    for (let k = 0; k < 9; k++) h = Math.max(h, flyer.top(z.ground, x + (k % 3 - 1) * 1.8, zz + (Math.floor(k / 3) - 1) * 1.8, 40)); spots.push({x, y: h + 3 + (i % 3) * 1.3, z: zz, a: a + Math.PI / 2, got: 0});
+  }
+  return {
+    mesh, spots, total: n, get left() { return spots.filter(s => !s.got).length; },
+    update(dt, t) { spots.forEach((s, i) => { if (s.got) s.got += dt; one.position.set(s.x, s.y + Math.sin(t * 1.4 + i) * .18, s.z); one.rotation.set(0, s.a, 0); one.scale.setScalar(s.got ? Math.max(.001, s.got < .4 ? 1 + s.got * 2 : 0) : 1 + Math.sin(t * 3 + i) * .04); one.updateMatrix(); mesh.setMatrixAt(i, one.matrix); }); mesh.instanceMatrix.needsUpdate = true; },
+    pass(x, y, zz) { const s = spots.find(s => !s.got && Math.hypot(s.x - x, s.y - y, s.z - zz) < 1.9); if (s) s.got = .001; return s; },
+    reset() { spots.forEach(s => s.got = 0); },
+  };
+}
+
+</script>
 <script>/* المغامرة ثلاثية الأبعاد: الحلقة، والتحكم، وعرض الأنشطة داخل العالم، والتنقل بين المناطق.
    كل منطقة ملف في js/zones وتسجّل نفسها في Zones[رقم]؛ عقد المنطقة موصوف في js/zones/README.md */
 const Zones = [];
@@ -3036,6 +3202,8 @@ function createPlay({quality, onAward, onHome}) {
   const host = $('#scene'), stage = createStage(host, quality), {T, rig} = stage;
   const walker = createWalker(), p = walker.p, bear = createBear(save.data.wear);
   stage.scene.add(bear.root);
+  const bird = createBird(save.data.wear), flyer = createFlyer(p), lift = {up: false, down: false, tap: 0}; bird.root.visible = false; stage.scene.add(bird.root);
+  let rings = null, pilot = null, beatAt = 0, gustAt = 0;
   const hud = {goal: $('#goal'), panel: $('#task'), options: $('#options'), actions: $('#actions'), act: $('#act'), letters: $('#letters'), pages: $('#pages'), stick: $('#stick'), jump: $('#jump'), fade: $('#fade'), leave: $('#leave'), skip: $('#skip')};
   let zone = null, z = null, now = 0, running = false, handle = 0, last = 0, mode = 'free', active = null, disposed = false;
   let auto = null, idle = 0, mount = null, review = -1, token = 0, footprints, marker, near = null, frameMs = 16;
@@ -3124,13 +3292,14 @@ function createPlay({quality, onAward, onHome}) {
 
   // ---------- الدخول إلى منطقة أو إلى الساحة (HUB)
   const HUB = 9;
-  async function enter(index, {arrive = false, fade = true} = {}) {
+  async function enter(index, {arrive = false, fade = true, form} = {}) {
     const mine = ++token; const spec = Zones[index];
     if (fade) await curtain(true, spec.title);
     if (mine !== token || disposed) return;
-    leaveTask(); z?.end(); hud.letters.hidden = true; review = -1; mount = null; auto = null; near = null; mode = 'free';
+    const flying = form === undefined ? mode === 'bird' : form === 'bird';
+    leaveTask(); shape(false); pilot = rings = null; flyer.clear(); z?.end(); hud.letters.hidden = true; review = -1; mount = null; auto = null; near = null; mode = 'free';
     Kit.time.value = now; z = context(index, spec); zone = spec.build(z) || {}; zone.spec = spec;
-    const cells = z.statics.cells(); z.root.add(cells); stage.scene.add(z.root); stage.theme(spec.theme || {}, z.ground);
+    const cells = z.statics.cells(); cells.name = 'statics'; z.root.add(cells); stage.scene.add(z.root); stage.theme(spec.theme || {}, z.ground);
     const start = zone.start || spec.start || {x: 0, z: 0, yaw: 0};
     const solved = index === HUB ? save.data.done : Math.max(0, Math.min(Engine.firstOf(index + 1), save.data.done) - Engine.firstOf(index));
     zone.restore?.(solved);
@@ -3140,12 +3309,12 @@ function createPlay({quality, onAward, onHome}) {
     const sy = z.ground.floor(from.x, from.z, 60).y;
     walker.place(from.x, sy, from.z, from.yaw); bear.root.position.set(from.x, sy, from.z);
     rig.yaw = from.yaw + Math.PI; rig.pitch = .36; rig.cut = true; rig.near = 8; stage.release(rig.yaw); rig.offX = rig.offY = 0;
-    makeMarker(); makeTreasures(index); refresh();
+    makeMarker(); makeTreasures(index); if (flying) { p.y += 5; toBird(true); } refresh();
     if (!running) run();
     preloadNext(); idle = arrive ? 9 : 0;
     try { stage.renderer.compile(stage.scene, stage.camera); } catch {}
     if (fade) await curtain(false);
-    zone.enter?.();
+    if (mode !== 'bird') zone.enter?.();
   }
   const finished = () => z && z.index !== HUB && save.data.done >= Engine.firstOf(z.index + 1);
   async function curtain(on, title = '') {
@@ -3172,7 +3341,7 @@ function createPlay({quality, onAward, onHome}) {
     if (finished()) return zone.exit || null;
     return z.spots[save.data.done - Engine.firstOf(z.index)] || null;
   }
-  function placeMarker() { const g = goal(); marker.visible = !!g && mode === 'free'; if (g) marker.position.set(g.x, z.ground.floor(g.x, g.z, 60).y, g.z); footprints.forEach(f => f.visible = false); trail.points = null; }
+  function placeMarker() { const g = goal(); marker.visible = !!g && roaming(); if (g) marker.position.set(g.x, z.ground.floor(g.x, g.z, 60).y, g.z); footprints.forEach(f => f.visible = false); trail.points = null; }
   const trail = {points: null, t: 0};
   function showTrail() {
     const g = goal(); if (!g || calm() && trail.points) return;
@@ -3203,11 +3372,11 @@ function createPlay({quality, onAward, onHome}) {
   }
   function collect(item) {
     treasures.splice(treasures.indexOf(item), 1); stage.puff('spark', item.x, item.y, item.z, {n: 22}); Kit.dispose(item.o);
-    if (item.quill) { save.write({quills: [...save.data.quills, z.index]}); sound.effect('quill'); stage.burst(item.x, item.y, item.z, 26); bear.cheer(1.2); banner('وجدتَ الريشة المخفية! 🪶'.replace(' 🪶', '')); return; }
+    if (item.quill) { save.write({quills: [...save.data.quills, z.index]}); sound.effect('quill'); stage.burst(item.x, item.y, item.z, 26); bear.cheer(1.2); bird.cheer(); banner('وجدتَ الريشة المخفية! 🪶'.replace(' 🪶', '')); return; }
     sound.effect('letter'); const got = {...save.data.letters}, list = [...(got[z.index] || [])]; list[item.i] = true; got[z.index] = list; save.write({letters: got});
     const word = TRAIL_WORDS[z.index], full = [0, 1, 2].every(i => list[i]);
     hud.letters.textContent = full ? word : [...word].map((l, i) => list[i] ? l : 'ـ').join(' '); hud.letters.hidden = false; clearTimeout(collect.timer); collect.timer = setTimeout(() => hud.letters.hidden = true, 5200);
-    if (full && !save.data.words.includes(z.index)) { save.write({words: [...save.data.words, z.index]}); const i = save.data.words.length, scarf = i % 2; sound.effect('burst'); bear.cheer(1.4); const wear = {...save.data.wear, ...(scarf ? {scarf: Math.min(SCARVES.length - 1, (i + 1) / 2)} : {sticker: Math.min(STICKERS.length - 1, i / 2)})}; save.write({wear}); bear.wear(wear); banner(scarf ? 'لون جديد للوشاح!' : 'ملصق جديد للحقيبة!'); }
+    if (full && !save.data.words.includes(z.index)) { save.write({words: [...save.data.words, z.index]}); const i = save.data.words.length, scarf = i % 2; sound.effect('burst'); bear.cheer(1.4); const wear = {...save.data.wear, ...(scarf ? {scarf: Math.min(SCARVES.length - 1, (i + 1) / 2)} : {sticker: Math.min(STICKERS.length - 1, i / 2)})}; save.write({wear}); bear.wear(wear); bird.wear(wear); banner(scarf ? 'لون جديد للوشاح!' : 'ملصق جديد للحقيبة!'); }
   }
   let bannerTimer; function banner(text) { const el = $('#banner'); el.textContent = text; el.hidden = false; el.style.animation = 'none'; void el.offsetWidth; el.style.animation = ''; clearTimeout(bannerTimer); bannerTimer = setTimeout(() => el.hidden = true, 3400); }
 
@@ -3341,53 +3510,119 @@ function createPlay({quality, onAward, onHome}) {
   // ---------- الواجهة
   function refresh() {
     hud.pages.querySelector('span').textContent = number(Engine.locate(save.data.done).stage) + ' / ' + number(stations.length);
-    const free = mode === 'free' || mode === 'carried', g = goal(); hud.goal.hidden = mode !== 'free' || !g; hud.leave.hidden = mode !== 'task';
-    document.body.classList.toggle('roaming', mode === 'free');
-    if (z) { const done = finished(); $('#goal span').textContent = z.index === HUB ? zone.goalLabel?.() || '' : review >= 0 ? 'مراجعة' : done ? 'إلى المكتبة' : z.spec?.title || stations[z.index].name; $('#review').hidden = !(done && mode === 'free' && review < 0); $('#hub').hidden = z.index === HUB || !free; }
+    const flying = mode === 'bird', free = roaming() || mode === 'carried', g = goal(), guest = visiting(); hud.goal.hidden = !roaming() || !g && !guest; hud.leave.hidden = mode !== 'task';
+    document.body.classList.toggle('roaming', roaming()); document.body.classList.toggle('flying', flying); $('#map').hidden = !flying;
+    $('#bird').innerHTML = flying ? image('bear') : icon('wings'); $('#bird').setAttribute('aria-label', flying ? 'عد دبًا' : 'تحوّل إلى طائر'); $('#bird').classList.toggle('fresh', !save.data.flew); hud.jump.setAttribute('aria-label', flying ? 'اصعد' : 'اقفز');
+    if (z) { const done = finished(); $('#goal span').textContent = guest ? 'العب: ' + stations[Engine.locate(save.data.done).stage].name : z.index === HUB ? zone.goalLabel?.() || '' : review >= 0 ? 'مراجعة' : done ? 'إلى المكتبة' : z.spec?.title || stations[z.index].name; $('#review').hidden = !(done && mode === 'free' && review < 0); $('#hub').hidden = z.index === HUB || !free; }
     if (!free) hud.act.hidden = true;
   }
   $('#review').onclick = () => { review = Engine.firstOf(z.index); placeMarker(); refresh(); goTo(); };
   $('#hub').onclick = () => enter(HUB);
-  hud.goal.onclick = () => goTo();
+  hud.goal.onclick = () => visiting() ? enter(Engine.locate(save.data.done).stage, {form: 'bear', arrive: true}) : goTo();
+  $('#bird').onclick = () => mode === 'bird' ? land() : toBird(); $('#map').onclick = openMap;
   hud.leave.onclick = quit;
   hud.act.onclick = () => near?.run();
   function goTo(target, then) {
     if (!target) { target = goal(); then ??= zone.goalRun; } // زر النجمة في الساحة يعبر البوابة مباشرة
-    if (!target || mode !== 'free') return; const path = z.ground.route(p.x, p.z, target.x, target.z);
+    if (target && mode === 'bird') return land(target, then); if (!target || mode !== 'free') return; const path = z.ground.route(p.x, p.z, target.x, target.z);
     auto = {path: path || [], end: target, stuck: 0, px: p.x, pz: p.z, then}; footprints.forEach(f => f.visible = false); trail.points = null;
     if (!path) hop(target);
   }
   // إن تعذّر الطريق ينقل الدب بنفخة ورق حتى لا يعلق الطفل أبدًا.
   function hop(target) { stage.burst(p.x, p.y + 1, p.z, 16, .6); const y = z.ground.floor(target.x, target.z, 60).y; walker.place(target.x, y, target.z); stage.burst(target.x, y + 1, target.z, 16, .6); sound.effect('page2'); auto = null; away = 0; }
 
+  // ---------- الطائر الصغير: تحوّل وطيران وهبوط
+  const roaming = () => mode === 'free' || mode === 'bird';
+  // جزيرة لم تُفتح بعد: يزورها الطائر للفرجة فقط
+  const visiting = () => !!z && z.index !== HUB && Engine.firstOf(z.index) > save.data.done;
+  function shape(flying) { bird.root.visible = flying; bear.root.visible = !flying; if (!flying) thin(false); lift.up = lift.down = false; lift.tap = 0; }
+  const feathers = (y = p.y) => { stage.puff('leaf', p.x, y, p.z, {n: 18, color: ['#6fc6f5', '#ffffff', '#ffe27a'], g: 1.2}); stage.puff('steam', p.x, y, p.z, {n: 5, spread: .6, up: [.2, 1]}); };
+  function toBird(quiet = false) {
+    if (mode !== 'free') return; auto = null; near = null; trail.points = null; footprints.forEach(f => f.visible = false); hud.act.hidden = true;
+    if (!flyer.ready) flyer.survey(z.ground, z.root.getObjectByName('statics'));
+    if (!rings) rings = createRings(z, flyer); else if (!rings.left) rings.reset(); rings.mesh.visible = true;
+    mode = 'bird'; if (!quiet) p.y += .9; shape(true); flyer.start(p.heading); bird.root.position.set(p.x, p.y, p.z); bird.root.rotation.y = p.heading;
+    if (!quiet) { feathers(); sound.effect('pop3'); sound.effect('flap'); sound.effect('bird1', {gain: .5}); if (!save.data.flew) { save.write({flew: true}); banner('اصعد وانزل بالسهمين'); } }
+    refresh(); placeMarker();
+  }
+  function toBear(at, then) {
+    if (mode !== 'bird') return; feathers(); pilot = null; mode = 'free'; shape(false); if (rings) rings.mesh.visible = false;
+    const y = z.ground.floor(at.x, at.z, 60).y; walker.place(at.x, y, at.z, p.heading); p.y = y + .7; p.air = true; bear.root.rotation.y = p.heading; sound.effect('pop3'); sound.effect('cloth'); idle = 0; away = 0; refresh(); placeMarker(); then?.();
+  }
+  // أقرب مكان يقف عليه الدب ويصل منه إلى مهمته
+  function footing(x, zz) {
+    const g = goal(), ground = z.ground; let first = null, tries = 0;
+    for (let r = 0; r < ground.size * .8; r += 1.1) for (let k = 0, n = r ? Math.min(20, Math.ceil(r * 4)) : 1; k < n; k++) {
+      const a = k / n * 6.283 + r, px = x + Math.sin(a) * r, pz = zz + Math.cos(a) * r; if (Math.max(Math.abs(px), Math.abs(pz)) > ground.size / 2 - 3) continue;
+      const f = ground.floor(px, pz, 60); if (f.body && !f.body.walk || f.y < WATER + .15 || !f.body && ground.slope(px, pz) > .8) continue;
+      const q = ground.push(px, pz, f.y); if (Math.hypot(q.x - px, q.z - pz) > .05) continue;
+      first ??= {x: px, z: pz}; if (!g || ++tries > 5 || ground.route(px, pz, g.x, g.z)) return tries > 5 ? first : {x: px, z: pz};
+    }
+    return first || z.ground && {x: 0, z: 0};
+  }
+  // يطير إلى الهدف ثم يعود دبًا
+  function land(target, then) {
+    if (visiting()) { sound.effect('wrong'); banner('هذه الجزيرة للفرجة الآن'); return; }
+    pilot = {...(target ? {x: target.x, z: target.z} : footing(p.x, p.z)), land: true, then, t: 0}; pilot.limit = 5 + Math.hypot(pilot.x - p.x, pilot.z - p.z) / 6;
+  }
+  // من العلو يظهر أكثر الجزيرة دفعة واحدة؛ فتُخفى دقائق الأشياء البعيدة التي لا تكاد تُرى
+  function thin(on) { for (const m of z?.root.getObjectByName('statics')?.children || []) if (m.userData.small) { const c = m.geometry.boundingSphere || (m.geometry.computeBoundingSphere(), m.geometry.boundingSphere); m.visible = !on || Math.hypot(c.center.x - p.x, c.center.z - p.z) < c.radius + (save.data.quality === 2 ? 34 : 17); } }
+  function autopilot(dt) {
+    const a = pilot, dx = a.x - p.x, dz = a.z - p.z, d = Math.hypot(dx, dz), y = z.ground.floor(a.x, a.z, 60).y; a.t += dt;
+    if (a.land ? d < 1.1 && p.y < y + 2.2 || a.t > a.limit : d < 1.5 || a.t > a.limit) { const {then} = a; pilot = null; if (a.land) toBear(a, then); return null; }
+    const k = Math.min(1, d / 7 + .1), way = {x: dx / (d || 1) * k, z: dz / (d || 1) * k, lift: 0}; if (a.land) way.lift = d < 5 + (p.y - y) * .8 ? (p.y > y + 1.6 ? -1 : 0) : p.y < y + 3.5 ? 1 : 0; return way;
+  }
+  function openMap() {
+    const now = Engine.locate(save.data.done).stage;
+    dialog('<h2>إلى أين نطير؟</h2><div class="isles">' + [...stations.map((s, i) => [i, Zones[i].title, i < now ? image('star') : i > now ? '<small>للفرجة</small>' : '<small>مهمتك هنا</small>']), [HUB, Zones[HUB].title, image('book')]].map(([i, title, mark]) => `<button data-isle="${i}"${i === z.index ? ' class="selected" aria-current="true"' : ''}>${i === HUB ? '' : '<b>' + number(i + 1) + '</b>'}<span>${title}</span>${mark}</button>`).join('') + '</div>');
+    $('#content').querySelectorAll('[data-isle]').forEach(b => b.onclick = () => { $('#modal').close(); if (+b.dataset.isle !== z.index) enter(+b.dataset.isle, {form: 'bird', arrive: true}); });
+  }
+  function soar(dt) {
+    let w = wish(), up = lift.up || keys.has('Space') || lift.tap > 0, down = lift.down || keys.has('ShiftLeft') || keys.has('KeyC'), want = Number(up) - Number(down); lift.tap = Math.max(0, lift.tap - dt);
+    if (w || want) pilot = null; else if (pilot) { w = autopilot(dt); if (mode !== 'bird') return; want = w?.lift || 0; }
+    flyer.step(dt, z.ground, w, want); const f = flyer.state;
+    near = f.edge ? {label: 'إلى أين نطير؟', run: openMap} : null; hud.act.hidden = !near; if (near) hud.act.querySelector('span').textContent = near.label;
+    for (const item of treasures) if (Math.hypot(p.x - item.x, p.y - item.y, p.z - item.z) < 1.5) { collect(item); break; }
+    const ring = rings?.pass(p.x, p.y, p.z); if (ring) { const got = rings.total - rings.left; sound.effect('letter'); stage.puff('spark', ring.x, ring.y, ring.z, {n: 24, spread: 1.4}); hud.letters.textContent = number(got) + ' / ' + number(rings.total); hud.letters.hidden = false; clearTimeout(collect.timer); collect.timer = setTimeout(() => hud.letters.hidden = true, 2600);
+      if (!rings.left) { bird.cheer(); stage.burst(p.x, p.y, p.z, 40); sound.effect('burst'); banner('طيّار ماهر! عبرتَ كل الحلقات'); } }
+    const water = z.ground.height(p.x, p.z) < WATER - .1; if (water && p.y < 1.5 && f.speed > .4 && Math.random() < dt * 22) stage.puff('splash', p.x, .1, p.z, {n: 2, up: [.8, 2]});
+    if (f.speed > 1.02 && (gustAt -= dt) < 0) { gustAt = 2.4; sound.effect('wind', {gain: .3}); }
+  }
+
   // ---------- الإدخال
   const off = []; const on = (el, type, fn, o) => { el.addEventListener(type, fn, o); off.push(() => el.removeEventListener(type, fn, o)); };
+  // زر نُقر بالفأرة لا يبقى مركَّزًا، وإلا ضغطته المسافة بدل القفز أو الصعود
+  on($('#world'), 'click', e => { if (e.detail && roaming()) document.activeElement?.blur(); });
   on(window, 'keydown', e => {
     if (!running || document.querySelector('dialog[open]') || e.ctrlKey || e.metaKey) return; const code = e.code, typing = e.target instanceof HTMLButtonElement;
     if (mode === 'task') { const left = /^(ArrowLeft|KeyA)$/.test(code), right = /^(ArrowRight|KeyD)$/.test(code);
       if ((left || right) && active.buttons.length && !active.solved) { e.preventDefault(); select(active.sel < 0 ? (right ? 0 : active.buttons.length - 1) : active.sel + (left ? 1 : -1)); }
       else if ((code === 'KeyE' || !typing && (code === 'Space' || code === 'Enter')) && active.sel >= 0 && !active.solved) { e.preventDefault(); pick(active.sel); }
       else if (code === 'KeyE' && active.solved) $('#next')?.click(); else if (/^Digit[1-4]$/.test(code) && !active.solved) pick(+code[5] - 1); else if (code === 'Escape') quit(); return; }
+    if (code === 'KeyF' && !e.repeat && roaming()) { $('#bird').click(); return; }
+    if (mode === 'bird' && (code === 'Space' && !typing || code === 'ShiftLeft' || code === 'KeyC')) { e.preventDefault(); keys.add(code); return; }
     if (code === 'Space' && !typing) { e.preventDefault(); if (!e.repeat) { auto = null; walker.press(); } }
     if (/^(Arrow|Key[WASD]$)/.test(code)) { keys.add(code); auto = null; e.preventDefault(); if (typing) e.target.blur(); }
     if ((code === 'KeyE' || code === 'Enter' && !typing) && !e.repeat) { if (near) near.run(); else if (goal()) goTo(); }
   });
   on(window, 'keyup', e => { keys.delete(e.code); if (e.code === 'Space') walker.release(); });
-  const clear = () => { keys.clear(); stick.x = stick.y = 0; hud.stick.firstElementChild.style.transform = ''; walker.release(); };
+  const clear = () => { keys.clear(); lift.up = lift.down = false; stick.x = stick.y = 0; hud.stick.firstElementChild.style.transform = ''; walker.release(); };
   on(window, 'blur', clear); on(window, 'resize', () => { stage.resize(); if (active) frameTask(); });
-  on(hud.jump, 'pointerdown', e => { e.preventDefault(); hud.jump.setPointerCapture(e.pointerId); auto = null; walker.press(); }); on(hud.jump, 'pointerup', () => walker.release()); on(hud.jump, 'pointercancel', () => walker.release()); on(hud.jump, 'click', e => { if (!e.detail) { walker.press(); } });
+  on(hud.jump, 'pointerdown', e => { e.preventDefault(); hud.jump.setPointerCapture(e.pointerId); auto = null; if (mode === 'bird') lift.up = true; else walker.press(); }); for (const type of ['pointerup', 'pointercancel', 'lostpointercapture']) on(hud.jump, type, () => { lift.up = false; walker.release(); }); on(hud.jump, 'click', e => { if (e.detail) return; if (mode === 'bird') lift.tap = .5; else walker.press(); });
+  const dive = $('#down'); on(dive, 'pointerdown', e => { e.preventDefault(); dive.setPointerCapture(e.pointerId); lift.down = true; }); for (const type of ['pointerup', 'pointercancel', 'lostpointercapture']) on(dive, type, () => lift.down = false);
   const drive = e => { const b = hud.stick.getBoundingClientRect(), r = b.width * .36; let x = e.clientX - b.left - b.width / 2, y = e.clientY - b.top - b.height / 2; const d = Math.hypot(x, y), k = d > r ? r / d : 1; x *= k; y *= k; stick.x = x / r; stick.y = y / r; hud.stick.firstElementChild.style.transform = `translate(${x}px,${y}px)`; auto = null; };
   on(hud.stick, 'pointerdown', e => { hud.stick.setPointerCapture(e.pointerId); drive(e); }); on(hud.stick, 'pointermove', e => { if (hud.stick.hasPointerCapture(e.pointerId)) drive(e); }); on(hud.stick, 'lostpointercapture', () => { stick.x = stick.y = 0; hud.stick.firstElementChild.style.transform = ''; });
   let grab = null;
   on(host, 'pointerdown', e => { if (grab || mode === 'task') return; grab = {id: e.pointerId, x: e.clientX, y: e.clientY, sx: e.clientX, sy: e.clientY, moved: false, t: performance.now()}; host.setPointerCapture(e.pointerId); });
   on(host, 'pointermove', e => { if (grab?.id !== e.pointerId) return; const dx = e.clientX - grab.x, dy = e.clientY - grab.y; grab.x = e.clientX; grab.y = e.clientY; if (!grab.moved && Math.hypot(e.clientX - grab.sx, e.clientY - grab.sy) < 10) return; grab.moved = true; rig.yaw -= dx * .006; rig.pitch = Math.max(.08, Math.min(1.15, rig.pitch + dy * .004)); rig.idle = 0; });
-  on(host, 'pointerup', e => { if (grab?.id !== e.pointerId) return; const tap = !grab.moved && performance.now() - grab.t < 600; grab = null; if (tap && mode === 'free') tapped(e.clientX, e.clientY); }); on(host, 'pointercancel', () => grab = null);
+  on(host, 'pointerup', e => { if (grab?.id !== e.pointerId) return; const tap = !grab.moved && performance.now() - grab.t < 600; grab = null; if (tap && roaming()) tapped(e.clientX, e.clientY); }); on(host, 'pointercancel', () => grab = null);
   on(host, 'wheel', e => { rig.dist = Math.max(5, Math.min(13, rig.dist + Math.sign(e.deltaY) * .6)); }, {passive: true});
   $('#recenter').onclick = () => { rig.yaw = p.heading + Math.PI; rig.pitch = .36; rig.idle = 0; };
   function tapped(x, y) {
     const g = goal(); if (g) { const m = stage.project(marker.position.x, marker.position.y + 1.4, marker.position.z); if (m.front && Math.hypot(m.x - x, m.y - y) < 70) return goTo(); }
-    for (const i of z.interactions) { if (i.when && !i.when()) continue; const q = stage.project(i.x, (i.y ?? z.ground.floor(i.x, i.z, 60).y) + (i.up ?? 1.4), i.z); if (q.front && Math.hypot(q.x - x, q.y - y) < 60) return goTo(i, i.run); }
+    if (mode === 'free') for (const i of z.interactions) { if (i.when && !i.when()) continue; const q = stage.project(i.x, (i.y ?? z.ground.floor(i.x, i.z, 60).y) + (i.up ?? 1.4), i.z); if (q.front && Math.hypot(q.x - x, q.y - y) < 60) return goTo(i, i.run); }
     const ray = new T.Raycaster(); ray.setFromCamera(new T.Vector2(x / rig.w * 2 - 1, 1 - y / rig.h * 2), stage.camera); const o = ray.ray.origin, d = ray.ray.direction;
+    if (mode === 'bird') { const s = d.y < -.05 ? Math.min(60, (p.y - 1 - o.y) / d.y) : 30; if (s > 0) { pilot = {x: o.x + d.x * s, z: o.z + d.z * s, t: 0, limit: 7}; stage.puff('glow', pilot.x, p.y, pilot.z, {n: 5}); } return; }
     for (let s = 1; s < 70; s += .35) { const px = o.x + d.x * s, py = o.y + d.y * s, pz = o.z + d.z * s; if (py < z.ground.height(px, pz)) { if (z.ground.height(px, pz) > WATER) { goTo({x: px, z: pz}); stage.puff('glow', px, py + .2, pz, {n: 5}); } return; } }
   }
 
@@ -3416,7 +3651,8 @@ function createPlay({quality, onAward, onHome}) {
       hud.act.hidden = !near; if (near) hud.act.querySelector('span').textContent = near.label;
       for (const item of treasures) if (Math.hypot(p.x - item.x, p.z - item.z) < 1.05 && Math.abs(p.y + .9 - item.y) < 1.5) { collect(item); break; }
       if (idle > 7 && !trail.points && g) showTrail(); if (w && trail.points && !auto && idle === 0 && trail.t > 6) { trail.points = null; footprints.forEach(f => f.visible = false); }
-    } else if (mode === 'task') {
+    } else if (mode === 'bird') soar(dt);
+    else if (mode === 'task') {
       const s = active.stand, dx = s ? s.x - p.x : 0, dz = s ? s.z - p.z : 0, d = Math.hypot(dx, dz);
       if (d > .18 && !bear.cheering) { const k = Math.min(1, d * 1.4); walker.step(dt, z.ground, dx / d * k, dz / d * k); active.push = (active.push || 0) + dt; if (active.push > 2.5) { walker.place(s.x, z.ground.floor(s.x, s.z, p.y + 2).y, s.z, p.heading); active.push = 0; } }
       else { active.push = 0; walker.step(dt, z.ground, 0, 0); const look = active.solved ? active.view.yaw + Math.PI : active.view.yaw; p.heading += lerpAngle(look - p.heading) * Math.min(1, dt * 7); }
@@ -3435,19 +3671,20 @@ function createPlay({quality, onAward, onHome}) {
   walker.events.splash = (x, zz) => { sound.effect('splash'); stage.puff('splash', x, .1, zz, {n: 26}); bear.landed(1); };
   walker.events.step = surface => { sound.step(surface || zone.spec.surface || 'grass'); if (p.speed > .8) stage.puff('dust', p.x, p.y + .08, p.z, {n: 1}); };
   function draw(dt) {
-    const f = bear.root; f.position.set(p.x, p.y, p.z); f.rotation.y += lerpAngle(p.heading - f.rotation.y) * Math.min(1, dt * 16);
-    bear.update(dt, now, {speed: p.speed, air: p.air, vy: p.vy, floorY: p.floorY, sit: mode === 'carried' && mount?.sit});
-    if (marker.visible = !!goal() && mode === 'free') { const s = marker.getObjectByName('spin'); s.rotation.y = now * 1.5; s.position.y = 1.75 + Math.sin(now * 2.6) * .16; marker.getObjectByName('ring').scale.setScalar(1 + Math.sin(now * 3) * .07); if (Math.random() < dt * 5) stage.puff('glow', marker.position.x, marker.position.y + 1, marker.position.z, {spread: .9, n: 1}); }
+    const flying = mode === 'bird', f = flying ? bird.root : bear.root, air = flyer.state; f.position.set(p.x, p.y, p.z); f.rotation.y += lerpAngle(p.heading - f.rotation.y) * Math.min(1, dt * 16);
+    if (flying) { rings.update(dt, now); thin(true); if (bird.update(dt, now, {speed: air.speed, climb: air.climb, turn: air.turn, perched: air.perched, floorY: air.floorY}) && now > beatAt) { beatAt = now + .42; sound.effect('flap', {gain: air.climb > 2 ? .34 : .16}); } }
+    else bear.update(dt, now, {speed: p.speed, air: p.air, vy: p.vy, floorY: p.floorY, sit: mode === 'carried' && mount?.sit});
+    if (marker.visible = !!goal() && roaming()) { const s = marker.getObjectByName('spin'); s.rotation.y = now * 1.5; s.position.y = 1.75 + Math.sin(now * 2.6) * .16; marker.getObjectByName('ring').scale.setScalar(1 + Math.sin(now * 3) * .07); if (Math.random() < dt * 5) stage.puff('glow', marker.position.x, marker.position.y + 1, marker.position.z, {spread: .9, n: 1}); }
     if (trail.points) { trail.t += dt; footprints.forEach((m, i) => m.material.opacity = .35 + .65 * Math.max(0, Math.sin(trail.t * 3.2 - i * .55))); }
     for (const q of treasures) { q.o.rotation.y = now * 1.8 + (q.i || 0); q.o.position.y = q.y + Math.sin(now * 2.4 + (q.i || 0)) * .12; }
-    if (rig.goal && rig.mode === 'frame') stage.hold(dt); else stage.follow(dt, z.ground, p, p.speed > .3 && mode === 'free' ? p.heading : mode === 'carried' ? p.heading : null, rig.w < rig.h);
-    ambience(dt); stage.render(dt, now, p); layoutOptions();
+    if (rig.goal && rig.mode === 'frame') stage.hold(dt); else if (flying) stage.follow(dt, z.ground, p, air.speed > .15 ? p.heading : null, rig.w < rig.h, air); else stage.follow(dt, z.ground, p, p.speed > .3 && mode === 'free' ? p.heading : mode === 'carried' ? p.heading : null, rig.w < rig.h);
+    ambience(dt); stage.render(dt, now, flying ? {x: p.x, y: p.y - .8, z: p.z, floor: air.floorY} : p); layoutOptions();
   }
   let nextCall = 3; function ambience(dt) { nextCall -= dt; if (nextCall > 0) return; const list = zone.spec.ambient || [['bird', 2, .35], ['bird', 2, .3]], [name, variants, gain] = list[Math.floor(Math.random() * list.length)]; nextCall = 4 + Math.random() * 7; if (!sound.speaking) sound.effect(name, {variants, gain, pan: Math.random() * 1.6 - .8}); }
 
   // ---------- واجهة الاستدعاء من game.js
   const api = {
-    enter, HUB, goTo, banner, curtain, refresh, get z() { return z; }, get zone() { return zone; }, get bear() { return bear; }, stage, pause,
+    enter, HUB, goTo, toBird, land, footing, openMap, get rings() { return rings; }, get flyer() { return flyer; }, banner, curtain, refresh, get z() { return z; }, get zone() { return zone; }, get bear() { return bear; }, stage, pause,
     scene(on) { mode = on ? 'scene' : 'free'; refresh(); placeMarker(); },
     hint: () => showTrail(),
     award: () => onAward(), home: () => onHome(),
@@ -3455,7 +3692,7 @@ function createPlay({quality, onAward, onHome}) {
     state: () => ({zone: z?.index, mode, done: save.data.done, review, x: p.x, y: p.y, z: p.z, air: p.air, goal: goal() && {x: goal().x, z: goal().z}, task: active?.task.id || null, solved: active?.solved || false, near: near?.label || null, auto: !!auto, ms: frameMs, scale: stage.scale, calls: stage.renderer.info.render.calls, triangles: stage.renderer.info.render.triangles, geometries: stage.renderer.info.memory.geometries, textures: stage.renderer.info.memory.textures, treasures: treasures.length, camera: [stage.camera.position.x, stage.camera.position.y, stage.camera.position.z]}),
     replay() { if (active) listen(...active.replay); else listen(z?.index === HUB || !zone ? 'go' : 'next'); },
     stop() { running = false; cancelAnimationFrame(handle); clear(); sound.stop(); leaveTask(); token++; },
-    dispose() { api.stop(); disposed = true; off.forEach(f => f()); z?.end(); Kit.dispose(bear.root); stage.dispose(); document.body.classList.remove('roaming', 'in-task'); },
+    dispose() { api.stop(); disposed = true; off.forEach(f => f()); z?.end(); Kit.dispose(bear.root); Kit.dispose(bird.root); stage.dispose(); document.body.classList.remove('roaming', 'in-task', 'flying'); },
   };
   return api;
 }
@@ -5692,7 +5929,7 @@ Zones[9] = {
       halo.lookAt(z.stage.camera.position); halo.material.opacity = .35 + .4 * Engine.locate(done()).stage / 9 + Math.sin(t * 1.4) * .06;
       loose.rotation.y = t * .25; flying.forEach((m, i) => { const a = i / 9 * 6.283; m.visible = i >= stageNow(); m.position.set(Math.sin(a) * (3.4 + Math.sin(t + i) * .4), Math.sin(t * 1.2 + i * 2) * .7, Math.cos(a) * 3.4); m.rotation.set(Math.sin(t * 1.3 + i) * .7, a + t * .3, Math.cos(t + i) * .5); });
       gates.forEach(g => { if (g.veil.visible) g.veil.material.opacity = .72 + Math.sin(t * 2.2 + g.i) * .2; });
-      if (leaving) return; for (const g of gates) if (g.i <= stageNow()) { const x = Math.sin(g.a) * 20.4, zz = Math.cos(g.a) * 20.4; if (Math.hypot(z.player.x - x, z.player.z - zz) < 1.15) { leaving = true; visit(g.i); } }
+      if (leaving) return; for (const g of gates) if (g.i <= stageNow()) { const x = Math.sin(g.a) * 20.4, zz = Math.cos(g.a) * 20.4; if (Math.hypot(z.player.x - x, z.player.z - zz) < 1.15 && z.player.y < ground.height(x, zz) + 3.4) { leaving = true; visit(g.i); } }
     });
     // ---- الحديقة والأسرار: ريش النسخ المجموعة على رف
     z.scatter(['tree-1-a', 'tree-7-a', 'tree-1-b', 'tree-6-a'], 17, {from: 22, to: 31, s: [1.3, 2], solid: .3, sway: .5, clear: 1.3});
@@ -5742,7 +5979,7 @@ $('#full').onclick = async () => { try { if (document.fullscreenElement) await d
 function dialog(html) { $('#content').innerHTML = html; if (!modal.open) modal.showModal(); }
 $('#close').onclick = () => modal.close();
 $('#help').onclick = () => {
-  dialog('<h2>كيف ألعب؟</h2><ol class="how"><li>' + image('star') + 'اتبع النجمة، أو اضغط زرّها ليمشي الدب إليها.</li><li>' + icon('volume') + 'استمع إلى السؤال.</li><li>' + icon('hand') + 'اضغط الإجابة، وشاهد ما يتغيّر في الوادي!</li><li>' + icon('library') + 'أعد الصفحات التسع إلى الكتاب لتأخذ شهادتك.</li></ol><p class="keys">على الحاسوب: الأسهم أو WASD للمشي، والمسافة للقفز، وE للتفاعل.</p><button class="green" id="understood">فهمت</button>');
+  dialog('<h2>كيف ألعب؟</h2><ol class="how"><li>' + image('star') + 'اتبع النجمة، أو اضغط زرّها ليمشي الدب إليها.</li><li>' + icon('volume') + 'استمع إلى السؤال.</li><li>' + icon('hand') + 'اضغط الإجابة، وشاهد ما يتغيّر في الوادي!</li><li>' + icon('library') + 'أعد الصفحات التسع إلى الكتاب لتأخذ شهادتك.</li><li>' + icon('wings') + 'تحوّل إلى طائر صغير وتجوّل في الوادي كله.</li></ol><p class="keys">على الحاسوب: الأسهم أو WASD للمشي، والمسافة للقفز، وE للتفاعل، وF للطائر. وفي الطيران: المسافة للصعود، وShift للنزول.</p><button class="green" id="understood">فهمت</button>');
   $('#understood').onclick = () => modal.close(); sound.play('welcome', 'name', 'go', 'guide', 'goal');
 };
 modal.onclose = () => { if (screen === 'start') sound.stop(); };
