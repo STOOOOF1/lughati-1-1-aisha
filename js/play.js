@@ -213,7 +213,7 @@ function createPlay({quality, onAward, onHome}) {
   function frameTask() {
     const v = active.view, r = region(), pts = [];
     if (active.trace && v.board) { pts.push(...v.board.corners); }
-    else { for (const s of v.slots || []) { const h = v.size || 1.3, side = {x: -Math.cos(v.yaw) * h * .62, z: Math.sin(v.yaw) * h * .62}; for (const k of [-1, 1]) pts.push({x: s.x + side.x * k, y: s.y + h * .6 * k, z: s.z + side.z * k}); } pts.push(...(v.also || [])); const st = v.stand; if (st) pts.push({x: st.x, y: z.ground.floor(st.x, st.z, 60).y + .1, z: st.z}); }
+    else { for (const s of v.slots || []) { const h = v.size || 1.3, half = h * (/long/.test(v.style) ? 1.02 : /wide/.test(v.style) ? .74 : .62), side = {x: -Math.cos(v.yaw) * half, z: Math.sin(v.yaw) * half}; for (const k of [-1, 1]) pts.push({x: s.x + side.x * k, y: s.y + h * .6 * k, z: s.z + side.z * k}); } pts.push(...(v.also || [])); const st = v.stand; if (st) pts.push({x: st.x, y: z.ground.floor(st.x, st.z, 60).y + .1, z: st.z}); }
     stage.frame({points: pts, yaw: v.yaw, pitch: v.pitch ?? .24, region: r, min: v.near ?? 5.5, max: v.far ?? 40});
   }
   function select(j, focus = true) { if (!active || active.solved) return; const n = active.buttons.length; if (!n) return; active.sel = (j + n) % n; active.buttons.forEach((b, i) => b.classList.toggle('sel', i === active.sel)); if (focus) active.buttons[active.sel].focus({preventScroll: true}); const s = active.view.slots[active.sel]; if (s?.stand) active.stand = s.stand; }
@@ -283,8 +283,9 @@ function createPlay({quality, onAward, onHome}) {
     if (!active.buttons.length || !v.slots) return;
     const q = v.slots.map(s => stage.project(s.x, s.y, s.z)), up = stage.project(v.slots[0].x, v.slots[0].y + (v.size || 1.3), v.slots[0].z); let size = Math.abs(up.y - q[0].y); let gap = 999;
     q.forEach((a, i) => q.forEach((b, k) => { if (k > i) gap = Math.min(gap, Math.max(Math.abs(a.x - b.x), Math.abs(a.y - b.y))); }));
-    size = Math.max(56, Math.min(size, gap - 8, rig.h * .3, 190));
-    active.buttons.forEach((b, i) => { if (b.dragging) return; b.style.setProperty('--size', size + 'px'); b.style.transform = `translate(${q[i].x}px,${q[i].y}px) translate(-50%,-50%)`; });
+    const wide = /long/.test(v.style) ? 1.9 : /wide/.test(v.style) ? 1.35 : 1; let across = 999; if (wide > 1) q.forEach((a, i) => q.forEach((b, k) => { if (k > i && Math.abs(a.y - b.y) < size) across = Math.min(across, (Math.abs(a.x - b.x) - 8) / wide); }));
+    size = Math.max(56 / Math.min(wide, 1.15), Math.min(size, gap - 8, across, rig.h * .3, 190));
+    active.buttons.forEach((b, i) => { b.style.visibility = q[i].front ? '' : 'hidden'; if (b.dragging) return; b.style.setProperty('--size', size + 'px'); b.style.transform = `translate(${q[i].x}px,${q[i].y}px) translate(-50%,-50%)`; });
   }
   function draggable(b, j) {
     let start = null;
@@ -310,7 +311,7 @@ function createPlay({quality, onAward, onHome}) {
   // ---------- الواجهة
   function refresh() {
     hud.pages.querySelector('span').textContent = number(Engine.locate(save.data.done).stage) + ' / ' + number(stations.length);
-    const free = mode === 'free' || mode === 'carried', g = goal(); hud.goal.hidden = !free || !g; hud.leave.hidden = mode !== 'task';
+    const free = mode === 'free' || mode === 'carried', g = goal(); hud.goal.hidden = mode !== 'free' || !g; hud.leave.hidden = mode !== 'task';
     document.body.classList.toggle('roaming', mode === 'free');
     if (z) { const done = finished(); $('#goal span').textContent = z.index === HUB ? zone.goalLabel?.() || '' : review >= 0 ? 'مراجعة' : done ? 'إلى المكتبة' : z.spec?.title || stations[z.index].name; $('#review').hidden = !(done && mode === 'free' && review < 0); $('#hub').hidden = z.index === HUB || !free; }
     if (!free) hud.act.hidden = true;
@@ -326,7 +327,7 @@ function createPlay({quality, onAward, onHome}) {
     if (!path) hop(target);
   }
   // إن تعذّر الطريق ينقل الدب بنفخة ورق حتى لا يعلق الطفل أبدًا.
-  function hop(target) { stage.burst(p.x, p.y + 1, p.z, 16, .6); const y = z.ground.floor(target.x, target.z, 60).y; walker.place(target.x, y, target.z); stage.burst(target.x, y + 1, target.z, 16, .6); sound.effect('page2'); auto = null; }
+  function hop(target) { stage.burst(p.x, p.y + 1, p.z, 16, .6); const y = z.ground.floor(target.x, target.z, 60).y; walker.place(target.x, y, target.z); stage.burst(target.x, y + 1, target.z, 16, .6); sound.effect('page2'); auto = null; away = 0; }
 
   // ---------- الإدخال
   const off = []; const on = (el, type, fn, o) => { el.addEventListener(type, fn, o); off.push(() => el.removeEventListener(type, fn, o)); };
@@ -388,7 +389,7 @@ function createPlay({quality, onAward, onHome}) {
       const s = active.stand, dx = s ? s.x - p.x : 0, dz = s ? s.z - p.z : 0, d = Math.hypot(dx, dz);
       if (d > .18 && !bear.cheering) { const k = Math.min(1, d * 1.4); walker.step(dt, z.ground, dx / d * k, dz / d * k); active.push = (active.push || 0) + dt; if (active.push > 2.5) { walker.place(s.x, z.ground.floor(s.x, s.z, p.y + 2).y, s.z, p.heading); active.push = 0; } }
       else { active.push = 0; walker.step(dt, z.ground, 0, 0); const look = active.solved ? active.view.yaw + Math.PI : active.view.yaw; p.heading += lerpAngle(look - p.heading) * Math.min(1, dt * 7); }
-    } else if (mode === 'carried' && mount) { const v = new T.Vector3(mount.offset.x, mount.offset.y, mount.offset.z).applyMatrix4(mount.object.matrixWorld); const e = new T.Euler().setFromQuaternion(mount.object.getWorldQuaternion(new T.Quaternion()), 'YXZ'); Object.assign(p, {x: v.x, y: v.y, z: v.z, vx: 0, vz: 0, vy: 0, air: false, speed: 0, heading: e.y + (mount.offset.ry || 0), floorY: v.y}); }
+    } else if (mode === 'carried' && mount) { near = z.dismount ? {label: 'انزل', run: z.dismount} : null; hud.act.hidden = !near; if (near) hud.act.querySelector('span').textContent = near.label; const v = new T.Vector3(mount.offset.x, mount.offset.y, mount.offset.z).applyMatrix4(mount.object.matrixWorld); const e = new T.Euler().setFromQuaternion(mount.object.getWorldQuaternion(new T.Quaternion()), 'YXZ'); Object.assign(p, {x: v.x, y: v.y, z: v.z, vx: 0, vz: 0, vy: 0, air: false, speed: 0, heading: e.y + (mount.offset.ry || 0), floorY: v.y}); }
     else walker.step(dt, z.ground, 0, 0);
   }
   function steer(dt) {

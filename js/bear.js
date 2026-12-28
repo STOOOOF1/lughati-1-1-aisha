@@ -7,13 +7,14 @@ function createBear({scarf = 0, sticker = 0} = {}) {
   const part = (parent, draw, x = 0, y = 0, z = 0) => { const m = Kit.build(draw); m.position.set(x, y, z); parent.add(m); return m; };
   // الأصل عند القدمين، والوجه نحو +z
   const torso = part(body, b => {
-    b.sphere(.5, fur, {y: .78, sx: 1.02, sy: 1.08, sz: .92, seg: 22}); b.sphere(.4, light, {y: .74, z: .17, sx: .88, sy: .98, sz: .82, seg: 18});
+    b.sphere(.5, fur, {y: .78, sx: 1.02, sy: 1.08, sz: .92, seg: 17}); b.sphere(.4, light, {y: .74, z: .17, sx: .88, sy: .98, sz: .82, seg: 10});
     b.sphere(.11, light, {y: .56, z: -.47});
+    for (const s of [-1, 1]) b.torus(.3, .04, 0xd95f0e, {x: s * .3, y: .92, z: -.12, ry: Math.PI / 2 + s * .15, sy: 1.1, seg: 14});
   });
   const head = new T.Group(); head.position.set(0, 1.18, .02); body.add(head);
   part(head, b => {
-    b.sphere(.58, fur, {y: .42, sx: 1.12, sy: .98, sz: 1, seg: 26});
-    b.sphere(.3, light, {y: .27, z: .43, sx: 1.05, sy: .74, sz: .72, seg: 18});
+    b.sphere(.58, fur, {y: .42, sx: 1.12, sy: .98, sz: 1, seg: 20});
+    b.sphere(.3, light, {y: .27, z: .43, sx: 1.05, sy: .74, sz: .72, seg: 10});
     b.sphere(.1, dark, {y: .4, z: .64, sx: 1.25, sy: .8, sz: .7});
     b.sphere(.025, 0xffffff, {y: .43, z: .705, x: -.03});
     b.torus(.1, .018, dark, {y: .27, z: .635, rz: Math.PI, rx: -.15, arc: Math.PI, seg: 12});
@@ -26,11 +27,11 @@ function createBear({scarf = 0, sticker = 0} = {}) {
   });
   const eyes = [-1, 1].map(s => part(head, b => {
     b.sphere(.115, dark, {sy: 1.22, sz: .55}); b.sphere(.04, 0xffffff, {x: .035, y: .055, z: .05}); b.sphere(.02, 0xffffff, {x: -.035, y: -.045, z: .055});
-  }, s * .235, .5, .5));
+  }, s * .235, .5, .5)); eyes.forEach(m => m.castShadow = false);
   const ears = [-1, 1].map(s => part(head, b => {
     b.sphere(.21, fur, {y: .1, sz: .6}); b.sphere(.135, pad, {y: .1, z: .07, sz: .5});
   }, s * .45, .83, 0));
-  const limb = (r, h, tip) => b => { b.sphere(r, fur, {y: -h * .3, sy: h / r * .62, seg: 14}); b.sphere(r * 1.06, fur, {y: -h * .78, z: tip * .4, sz: 1 + tip, seg: 14}); b.sphere(r * .62, pad, {y: -h * (tip ? 1.02 : .92), z: tip * .55, sy: .35, sz: 1 + tip}); };
+  const limb = (r, h, tip) => b => { b.sphere(r, fur, {y: -h * .3, sy: h / r * .62, seg: 10}); b.sphere(r * 1.06, fur, {y: -h * .78, z: tip * .4, sz: 1 + tip, seg: 10}); b.sphere(r * .62, pad, {y: -h * (tip ? 1.02 : .92), z: tip * .55, sy: .35, sz: 1 + tip}); };
   const arms = [-1, 1].map(s => part(body, limb(.165, .52, 0), s * .47, 1.08, .02));
   const legs = [-1, 1].map(s => part(body, limb(.19, .42, .35), s * .23, .44, 0));
   // الحقيبة: كتاب برتقالي بصفحات كريمية
@@ -40,13 +41,12 @@ function createBear({scarf = 0, sticker = 0} = {}) {
     for (let i = -2; i < 3; i++) b.box(.6, .012, .27, 0xd9bd8a, {y: i * .1, z: -.02, x: .03, r: 0});
     b.box(.1, .74, .4, 0xd95f0e, {x: -.31, z: -.02, r: .05}); b.box(.18, .1, .06, 0xffd24a, {y: .3, z: -.23, r: .03});
   });
-  for (const s of [-1, 1]) part(body, b => b.torus(.3, .04, 0xd95f0e, {x: s * .3, y: .92, z: -.12, ry: Math.PI / 2 + s * .15, sy: 1.1, seg: 18}));
   let badge = null, neck = null, tail = null, tint;
   function wear(next = {}) {
     if (next.scarf !== undefined && next.scarf !== tint) {
       tint = next.scarf; const color = SCARVES[tint] || SCARVES[0];
       for (const m of [neck, tail]) if (m) { m.geometry.dispose(); m.removeFromParent(); }
-      neck = part(body, b => { b.torus(.36, .1, color, {y: 1.2, rx: Math.PI / 2, sz: .9, seg: 26}); b.sphere(.12, color, {y: 1.14, z: .4, sy: .8}); });
+      neck = part(body, b => { b.torus(.36, .1, color, {y: 1.2, rx: Math.PI / 2, sz: .9, seg: 20}); b.sphere(.12, color, {y: 1.14, z: .4, sy: .8}); }); neck.castShadow = false;
       // ذيل علامة الكتاب: شريط بطرف مشقوق ونجمة
       tail = part(body, b => {
         b.box(.25, .62, .035, color, {y: -.31, r: .012});
@@ -99,8 +99,8 @@ function createBear({scarf = 0, sticker = 0} = {}) {
 function createCritter(kind, {coat = 0xffffff, dress = 0x4fb3d9} = {}) {
   const T = window.THREE, dark = 0x2c1a14, root = new T.Group();
   const main = Kit.build(b => {
-    b.sphere(.4, dress, {y: .45, sy: 1.15, seg: 16}); b.torus(.24, .05, 0xffe08a, {y: .82, rx: Math.PI / 2});
-    b.sphere(.44, coat, {y: 1.16, sx: 1.08, seg: 20}); b.sphere(.2, 0xfff4e4, {y: 1.05, z: .32, sy: .72, sz: .7});
+    b.sphere(.4, dress, {y: .45, sy: 1.15}); b.torus(.24, .05, 0xffe08a, {y: .82, rx: Math.PI / 2, seg: 14});
+    b.sphere(.44, coat, {y: 1.16, sx: 1.08, seg: 14}); b.sphere(.2, 0xfff4e4, {y: 1.05, z: .32, sy: .72, sz: .7});
     b.sphere(.06, kind === 'bird' ? 0xff9b21 : 0x3a2420, {y: 1.13, z: .47});
     for (const s of [-1, 1]) {
       b.sphere(.065, dark, {x: s * .17, y: 1.25, z: .385, sy: 1.25}); b.sphere(.022, 0xffffff, {x: s * .17 + .02, y: 1.285, z: .44});

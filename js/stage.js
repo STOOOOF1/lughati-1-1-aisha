@@ -11,7 +11,7 @@ function createStage(host, quality) {
   const scene = new T.Scene(), camera = new T.PerspectiveCamera(48, 1, .2, 420);
   scene.fog = new T.Fog(0xcfeaf5, 60, 210);
   const hemi = new T.HemisphereLight(0xffffff, 0xd6c79a, 1.7), sun = new T.DirectionalLight(0xfff0d0, 2.3);
-  const span = quality === 2 ? 30 : 22;
+  const span = quality === 2 ? 30 : 18;
   sun.castShadow = true; sun.shadow.mapSize.setScalar(quality === 2 ? 2048 : 1024); sun.shadow.bias = -.0006; sun.shadow.normalBias = .04;
   Object.assign(sun.shadow.camera, {left: -span, right: span, top: span, bottom: -span, near: 1, far: 110});
   scene.add(hemi, sun, sun.target);
@@ -182,6 +182,7 @@ function createStage(host, quality) {
     if (slow > 1 / 26 && scale > .55) { scale = Math.max(.55, scale - .15); slow = 1 / 40; frames = 30; resize(); if (scale < .7) sun.shadow.autoUpdate = true; }
   }
   function render(dt, t, focus) {
+    pace(dt); // قبل الرسم: تغيير الدقة يمسح اللوحة
     Kit.time.value = t; seaMat.uniforms.uTime.value = t; drift(dt);
     camera.position.copy(rig.pos); camera.lookAt(rig.look);
     if (Math.abs(rig.offX) + Math.abs(rig.offY) > .002) camera.setViewOffset(rig.w, rig.h, -rig.offX * rig.w / 2, rig.offY * rig.h / 2, rig.w, rig.h); else if (camera.view?.enabled) camera.clearViewOffset();
@@ -192,7 +193,7 @@ function createStage(host, quality) {
     // تثبيت الظل على شبكة البكسل حتى لا يرتجف
     const step = span * 2 / sun.shadow.mapSize.x, fx = Math.round(focus.x / step) * step, fz = Math.round(focus.z / step) * step;
     sun.target.position.set(fx, focus.y, fz); sun.position.set(fx + sunWay.x * 50, focus.y + sunWay.y * 50, fz + sunWay.z * 50);
-    renderer.info.reset(); renderer.render(scene, camera); pace(dt);
+    renderer.info.reset(); renderer.render(scene, camera);
   }
   function dispose() { if (backdrop) Kit.dispose(backdrop); seaMat.uniforms.depth.value?.dispose(); Kit.dispose(scene); renderer.dispose(); renderer.forceContextLoss(); canvas.remove(); }
   resize();

@@ -90,7 +90,7 @@ const Kit = (() => {
     sphere: (r, seg = 16) => new T.SphereGeometry(r, seg, Math.max(6, seg * .7 | 0)),
     cyl: (top, bottom, h, seg = 14) => new T.CylinderGeometry(top, bottom, h, seg),
     cone: (r, h, seg = 14) => new T.ConeGeometry(r, h, seg),
-    torus: (r, tube, arc = Math.PI * 2, seg = 24) => new T.TorusGeometry(r, tube, 8, seg, arc),
+    torus: (r, tube, arc = Math.PI * 2, seg = 24) => new T.TorusGeometry(r, tube, tube < .12 ? 5 : 8, seg, arc),
     rock: r => new T.DodecahedronGeometry(r, 0),
     plane: (w, h) => new T.PlaneGeometry(w, h),
     star(r = 1, depth = .3) {
@@ -114,6 +114,8 @@ const Kit = (() => {
   /* Builder يجمع قطعًا كثيرة في هندسة واحدة.
      options: {x,y,z, rx,ry,rz, s | sx,sy,sz, sway, tint, shade}
      sway: شدة التمايل في أعلى القطعة. tint: يضرب لون القطعة. shade: تعتيم أسفل القطعة (0..1). */
+  // عدد الأضلاع بقدر حجم القطعة
+  const round = (r, most) => r < .1 ? 7 : r < .22 ? 9 : r < .5 ? 12 : most;
   class Builder {
     constructor() { this.parts = []; this.stack = []; }
     push(o) { const m = matrix(o); if (this.stack.length) m.premultiply(this.stack.at(-1)); this.stack.push(m); return this; }
@@ -126,8 +128,8 @@ const Kit = (() => {
     }
     model(name, o = {}) { return this.add(model(name, o.accent), null, o); }
     box(w, h, d, color, o = {}) { return this.add(shape('box', [w, h, d, o.r ?? .06]), color, o); }
-    sphere(r, color, o = {}) { return this.add(shape('sphere', [r, o.seg ?? 16]), color, o); }
-    cyl(top, bottom, h, color, o = {}) { return this.add(shape('cyl', [top, bottom, h, o.seg ?? 14]), color, o); }
+    sphere(r, color, o = {}) { return this.add(shape('sphere', [r, o.seg ?? round(r * (o.s || 1), 16)]), color, o); }
+    cyl(top, bottom, h, color, o = {}) { return this.add(shape('cyl', [top, bottom, h, o.seg ?? round(Math.max(top, bottom) * (o.s || 1), 14)]), color, o); }
     cone(r, h, color, o = {}) { return this.add(shape('cone', [r, h, o.seg ?? 14]), color, o); }
     torus(r, tube, color, o = {}) { return this.add(shape('torus', [r, tube, o.arc ?? Math.PI * 2, o.seg ?? 24]), color, o); }
     rock(r, color, o = {}) { return this.add(shape('rock', [r]), color, o); }
@@ -169,9 +171,11 @@ const Kit = (() => {
     }
     // قطع ثابتة كثيرة: تُقسم إلى خلايا حتى تُستبعد الخلايا خارج الكاميرا.
     cells(size = 21) {
+      // ما قطره دون نصف متر لا يُرى ظله
+      const tiny = p => { p.geo.boundingSphere || p.geo.computeBoundingSphere(); return p.geo.boundingSphere.radius * p.m.getMaxScaleOnAxis() < .26; };
       const map = new Map(), group = new T.Group();
       for (const part of this.parts) {
-        const e = part.m.elements, key = Math.floor(e[12] / size) + ',' + Math.floor(e[14] / size) + (part.small ? 's' : '');
+        const e = part.m.elements, key = Math.floor(e[12] / size) + ',' + Math.floor(e[14] / size) + (part.small || tiny(part) ? 's' : '');
         if (!map.has(key)) map.set(key, []);
         map.get(key).push(part);
       }

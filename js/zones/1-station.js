@@ -60,9 +60,10 @@ Zones[0] = {
     });
     // ركوب القطار بعد اكتماله
     let riding = false;
-    z.interact({get x() { return loco.position.x; }, get z() { return loco.position.z; }, r: 4.2, up: 2, label: 'اركب القطار', when: () => laps && !riding, run() { riding = true; z.effect('whistle', {gain: .5}); z.carry(cars[0], {x: 0, y: .72, z: 0}, {sit: true}); offRide = z.now; } });
-    let offRide = 0; const hopOff = $('#act');
-    z.update(() => { if (riding) { hopOff.hidden = false; hopOff.querySelector('span').textContent = 'انزل'; if (z.now - offRide > .5) hopOff.onclickOnce ??= hopOff.addEventListener('click', () => { hopOff.onclickOnce = null; if (!riding) return; riding = false; const a = front - GAP, q = point(a, R - 4); z.drop(q.x, q.z); }, {once: true}) || true; } });
+    z.interact({get x() { return loco.position.x; }, get z() { return loco.position.z; }, r: 4.2, up: 2, label: 'اركب القطار', when: () => laps && !riding, run() {
+      riding = true; z.effect('whistle', {gain: .5}); z.carry(cars[0], {x: 0, y: .72, z: 0}, {sit: true});
+      setTimeout(() => { if (riding) z.dismount = () => { riding = false; z.dismount = null; const q = point(front - GAP, R - 4); z.drop(q.x, q.z); }; }, 700);
+    }});
 
     // ---- المشهد: مبنى المحطة والرصيف والساعة وجسر الماء والأشجار
     const st = {x: Math.sin(HOME) * 21, z: Math.cos(HOME) * 21}, face = HOME + Math.PI;

@@ -54,7 +54,7 @@ Zones[9] = {
     const back = Math.PI;
     for (let i = 0; i < 7; i++) { const a = (i - 3) * .36 + back, r = 27.5, x = Math.sin(a) * r, zz = Math.cos(a) * r; b.push({x, y: ground.height(x, zz) - .2, z: zz, ry: a + Math.PI});
       b.box(5.6, 6.4, 1.1, 0xb8693a, {y: 3.4, r: .12}).box(6, .5, 1.6, 0xffd98a, {y: 6.7, r: .1}); const tones = [0xe8557a, 0x3f9fd8, 0xffc23c, 0x6cbf45, 0x8e6be0, 0xf0812f, 0xfff0cf];
-      for (let row = 0; row < 4; row++) { b.box(5.1, 1.2, .3, 0x7a4320, {y: 1 + row * 1.45, z: .5, r: 0}); let u = -2.4; while (u < 2.35) { const w = z.rand(.2, .42), h = z.rand(.75, 1.08); b.box(w, h, .5, tones[Math.floor(z.random() * 7)], {x: u + w / 2, y: .44 + row * 1.45 + h / 2, z: .62, r: .03}); u += w + .03; } }
+      for (let row = 0; row < 4; row++) { b.box(5.1, 1.2, .3, 0x7a4320, {y: 1 + row * 1.45, z: .5, r: 0, shadow: false}); let u = -2.4; while (u < 2.35) { const w = z.rand(.2, .42), h = z.rand(.75, 1.08); b.box(w, h, .5, tones[Math.floor(z.random() * 7)], {x: u + w / 2, y: .44 + row * 1.45 + h / 2, z: .62, r: 0, shadow: false}); u += w + .03; } }
       b.pop(); ground.solid({x, z: zz, hw: 2.9, hd: .9, ry: a + Math.PI, y1: 9}); }
     // ---- البوابات التسع
     const gates = GATE_COLORS.map((color, i) => {
@@ -82,7 +82,7 @@ Zones[9] = {
       if (leaving) return; for (const g of gates) if (g.i <= stageNow()) { const x = Math.sin(g.a) * 20.4, zz = Math.cos(g.a) * 20.4; if (Math.hypot(z.player.x - x, z.player.z - zz) < 1.15) { leaving = true; visit(g.i); } }
     });
     // ---- الحديقة والأسرار: ريش النسخ المجموعة على رف
-    z.scatter(['tree-1-a', 'tree-7-a', 'tree-1-b', 'tree-6-a'], 22, {from: 22, to: 31, s: [1.3, 2], solid: .3, sway: .5, clear: 1.3});
+    z.scatter(['tree-1-a', 'tree-7-a', 'tree-1-b', 'tree-6-a'], 17, {from: 22, to: 31, s: [1.3, 2], solid: .3, sway: .5, clear: 1.3});
     z.scatter(['bush-1-c', 'bush-3-c'], 16, {from: 15, to: 31, s: [1.1, 1.7], clear: .6});
     z.scatter(['flower-purple-a', 'flower-red-c', 'flower-yellow-c'], 54, {from: 14.8, to: 30, s: [2.6, 3.8], clear: .25, sway: .2});
     for (const s of [-1, 1]) { z.put('lamp-standing', s * 6.4, 5.4, {s: 1.3, solid: .3}); z.put('armchair-pillows', s * 8.8, 3.2, {s: 1, ry: -s * 1.2, solid: .8, tall: 1.2}); z.put('book-set', s * 6.6, 6.6, {s: 1.4, dy: .35, ry: s}); }

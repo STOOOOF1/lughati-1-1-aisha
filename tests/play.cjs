@@ -10,8 +10,8 @@ async function trace(page) {
   const box = await page.locator('#pen canvas').boundingBox();
   // نقاط النموذج الباهت من اللوحة نفسها، تُرسم أعمدةً متقاربة
   const strokes = await page.evaluate(() => { const c = document.querySelector('#pen canvas'), g = c.getContext('2d'), d = g.getImageData(0, 0, c.width, c.height).data, s = c.width / 960, out = [];
-    const back = [d[0], d[1], d[2], d[3]];
-    for (let x = 8; x < 952; x += 17) { let run = null; for (let y = 8; y < 322; y += 4) { const i = (Math.round(y * s) * c.width + Math.round(x * s)) * 4, on = Math.abs(d[i] - back[0]) + Math.abs(d[i + 1] - back[1]) + Math.abs(d[i + 2] - back[2]) + Math.abs(d[i + 3] - back[3]) > 40; if (on) { run ||= [x, y, y]; run[2] = y; } else if (run) { out.push(run); run = null; } } }
+    const pale = i => Math.abs(d[i] - 195) + Math.abs(d[i + 1] - 211) + Math.abs(d[i + 2] - 223) < 36; // لون النموذج وحده
+    for (let x = 8; x < 952; x += 17) { let run = null; for (let y = 8; y < 322; y += 4) { const i = (Math.round(y * s) * c.width + Math.round(x * s)) * 4, on = pale(i); if (on) { run ||= [x, y, y]; run[2] = y; } else if (run) { out.push(run); run = null; } } }
     return out; });
   for (const [x, y0, y1] of strokes) { const X = box.x + x / 960 * box.width, k = box.height / 330; await page.mouse.move(X, box.y + y0 * k); await page.mouse.down(); for (let y = y0; y <= y1; y += 14) await page.mouse.move(X, box.y + y * k); await page.mouse.move(X, box.y + y1 * k + .5); await page.mouse.up(); if (await page.locator('#done').isEnabled()) break; }
   if (!await page.locator('#done').isEnabled()) throw Error('التتبع لم يكتمل'); await page.click('#done');

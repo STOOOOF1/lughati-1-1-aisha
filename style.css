@@ -68,7 +68,7 @@ body.in-task #pages,body.in-task #sound,body.in-task #prefs,body.in-task #full{d
 #listen{min-height:50px;min-width:50px;padding:2px 14px;color:#0b6ea3;font-size:.9em;background:linear-gradient(#fff,#e6f6ff)}
 #task div.word{font-family:Naskh,serif;font-size:clamp(34px,6.2vmin,58px);line-height:1.5;min-height:0;gap:18px}
 #task div.word img{width:1.5em;height:1.5em}
-#task .blank{display:inline-grid;place-items:center;min-width:1.05em;height:1.12em;line-height:1;border:3px dashed #e2912a;border-radius:14px;background:#fff;color:#e2912a;font-style:normal;font-size:.8em;margin:0 .1em;vertical-align:middle}
+#task .blank{display:inline-grid;place-items:center;min-width:1.05em;height:1.12em;line-height:1;border:3px dashed #e2912a;border-radius:14px;background:#fff;color:#e2912a;font-style:normal;font-size:.74em;margin:0 .1em;vertical-align:-.3em}
 #task .slots{display:inline-flex;gap:.18em;margin-inline-start:.2em}
 #task .blank.full{border-style:solid;border-color:#5fb72a;color:#2c7a10;background:#efffdc}
 #task .text .full{color:#2c7a10}
@@ -82,8 +82,8 @@ body.in-task #pages,body.in-task #sound,body.in-task #prefs,body.in-task #full{d
 .option img{width:78%;height:78%;pointer-events:none}
 .option.long{width:calc(var(--size)*1.9);height:calc(var(--size)*.92);font-size:calc(var(--size)*.4)}
 .option.wide{width:calc(var(--size)*1.35);font-size:calc(var(--size)*.42)}
-.option.fruit{border-radius:50%;background:radial-gradient(circle at 34% 26%,#ffe9d9,#ff9d6b 46%,#ee5f3f);color:#4a1408;box-shadow:0 5px 0 #b63a22,0 9px 14px #2b160a4d;font-size:calc(var(--size)*.58)}
-.option.fruit span{background:#fffaf0;border-radius:50%;width:70%;aspect-ratio:1;display:grid;place-items:center;line-height:1;padding-bottom:6%}
+.option.fruit{border-radius:50%;background:radial-gradient(circle at 34% 26%,#ffe9d9,#ff9d6b 46%,#ee5f3f);color:#4a1408;box-shadow:0 5px 0 #b63a22,0 9px 14px #2b160a4d;font-size:calc(var(--size)*.5)}
+.option.fruit span{background:#fffaf0;border-radius:50%;width:84%;aspect-ratio:1;display:grid;place-items:center;line-height:1.1;padding-top:4%}
 .option.ink{background:linear-gradient(#fdfeff,#dcebff);border-color:#cfe0ff;box-shadow:0 5px 0 #4f78c9,0 9px 14px #14264d55;color:#1c3f94}
 .option.crystal{background:linear-gradient(160deg,#fff,#d9f7ff 45%,#b9c8ff);border-color:#fff;box-shadow:0 5px 0 #7a7fd6,0 0 26px #9fe8ffaa;color:#2b2a7a}
 .option.plank{border-radius:18px;background:repeating-linear-gradient(#f0c48a 0 24%,#e6b374 24% 26%);border-color:#fff3dc;box-shadow:0 5px 0 #a4632f,0 9px 14px #2b160a4d}
@@ -180,7 +180,7 @@ progress::-webkit-progress-value{background:#6fc31d;border-radius:12px}
 /* الجوال */
 @media(max-aspect-ratio:9/10){
   body[data-screen=world] nav{flex-direction:column}
-  #goal{max-width:62vw}
+  #goal{top:calc(var(--top) + 60px);max-width:66vw}
   #task{top:calc(var(--top) + 60px);width:calc(100vw - 20px)}
   #leave{top:var(--top)}
   body.in-task nav{flex-direction:row!important}
@@ -188,9 +188,10 @@ progress::-webkit-progress-value{background:#6fc31d;border-radius:12px}
 }
 @media(max-height:540px) and (orientation:landscape){
   body[data-screen=world] nav{flex-direction:row}
-  #task{padding:3px 12px 4px;font-size:16px;width:min(560px,calc(100vw - 270px));display:grid}
-  #task div.word{font-size:32px;line-height:1.35;margin-top:-2px}
-  #task .head{gap:8px}
+  #task{padding:3px 12px 4px;font-size:16px;width:min(640px,calc(100vw - 210px));display:flex;flex-wrap:wrap;align-items:center;column-gap:14px}
+  #task .head{flex:1 1 230px;gap:8px}#listen span{display:none}
+  #task div.word{flex:0 1 auto;font-size:32px;line-height:1.35;gap:10px}
+  #task #note{flex:1 0 100%}#task #note:empty{display:none}
   #actions{bottom:max(8px,env(safe-area-inset-bottom))}#actions button{min-height:50px;font-size:19px}
   #act{min-height:50px;font-size:19px}
   body.roaming #hub{display:inline-flex}
@@ -198,3 +199,4 @@ progress::-webkit-progress-value{background:#6fc31d;border-radius:12px}
 @media(prefers-reduced-motion:reduce){#goal,#act{animation:none}}
 #task div.word{display:flex;align-items:center;justify-content:center}
 #award .row{gap:14px}
+body.in-task :is(#letters,#banner){display:none}
