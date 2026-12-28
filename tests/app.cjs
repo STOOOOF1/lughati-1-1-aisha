@@ -1,6 +1,6 @@
-// التطبيق المثبّت: التحميل، واللعب والخادم مقطوع، واستئناف المنقطع، والتحديث، وزر التحميل لكل جهاز. node tests/app.cjs [shots=dir]
+// التطبيق المثبّت: التحميل، واللعب والخادم مقطوع، واستئناف المنقطع، والتحديث، وزر التحميل لكل جهاز. node tests/app.cjs [shots=dir] [base=/]
 const {chromium} = require('playwright'), assert = require('assert/strict'), http = require('http'), fs = require('fs'), os = require('os'), path = require('path'), crypto = require('crypto');
-const opt = Object.fromEntries(process.argv.slice(2).map(a => a.split('='))), root = path.resolve(__dirname, '..'), base = '/lughati-1-1-aisha/';
+const opt = Object.fromEntries(process.argv.slice(2).map(a => a.split('='))), root = path.resolve(__dirname, '..'), base = opt.base || '/lughati-1-1-aisha/';
 const types = {html: 'text/html', js: 'text/javascript', css: 'text/css', svg: 'image/svg+xml', webp: 'image/webp', png: 'image/png', mp3: 'audio/mpeg', woff2: 'font/woff2', webmanifest: 'application/manifest+json', txt: 'text/plain'};
 const args = ['--use-angle=swiftshader', '--enable-unsafe-swiftshader', '--autoplay-policy=no-user-gesture-required'], sleep = ms => new Promise(r => setTimeout(r, ms));
 async function serve() { // خادم يمكن قطعه وتبديل ملفاته، من مسار فرعي كالموقع
