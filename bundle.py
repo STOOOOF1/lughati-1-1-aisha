@@ -31,8 +31,8 @@ def bundle(output):
     sources = re.findall(r'<script src="([^"]+)"></script>', html)
     for i, file in enumerate(sources):
         html = html.replace('<script src="' + file + '"></script>', (first if i == 0 else '') + script(file))
-    # لا يبقى في الصفحة طلب لملف خارجي
-    left = re.findall(r'(?:src|href)="(?!data:|#)([^"]+)"|url\(["\']?(?!data:|#)([^)"\']+)', re.sub(r'<script[^>]*>.*?</script>', '', html, flags=re.S))
+    # لا يبقى في الصفحة طلب لملف خارجي (الروابط التي يضغطها المستخدم ليست طلبات)
+    left = re.findall(r'(?:src|href)="(?!data:|#)([^"]+)"|url\(["\']?(?!data:|#)([^)"\']+)', re.sub(r'<script[^>]*>.*?</script>|<a [^>]*>', '', html, flags=re.S))
     if left: sys.exit('لم يُضمَّن: ' + str(left[:5]))
     # كل اسم مورد يذكره الكود يجب أن يكون مضمّنًا
     for file in sources:

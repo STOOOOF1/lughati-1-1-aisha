@@ -208,7 +208,10 @@ body.in-task :is(#letters,#banner){display:none}
 
 /* الحقوق على الشاشة الأولى: شريط في الأسفل، وثلاثة أسطر تحت النموذج في الجوال الطولي */
 #rights{direction:rtl;position:fixed;bottom:max(8px,env(safe-area-inset-bottom));left:50%;transform:translateX(-50%);display:flex;gap:4px 22px;white-space:nowrap;background:#163b66e0;color:#fff;border:2px solid #fff;border-radius:22px;padding:3px 20px;font-size:clamp(13px,1.35vw,19px);line-height:1.5}
-#rights b{font-weight:400;color:#ffe37a;user-select:text;unicode-bidi:isolate}
+#rights :is(b,a){font-weight:400;color:#ffe37a;user-select:text;unicode-bidi:isolate}
+#rights a{position:relative;text-decoration:underline;text-underline-offset:3px}
+#rights a::after{content:'';position:absolute;inset:-24px -10px -14px} /* مساحة لمس مريحة */
+#rights a:focus-visible{outline:3px solid #ffe37a;outline-offset:3px;border-radius:6px}
 @media(max-aspect-ratio:9/10){
   #start{flex-direction:column;justify-content:flex-end;align-items:center}
   #welcome{padding-bottom:0}
@@ -902,7 +905,7 @@ THE SOFTWARE.
 <button type="button" id="help"><b>؟</b> كيف ألعب؟</button>
 </form>
 </div>
-<footer id="rights"><span>إشراف: <b>أ. هدى نهاري</b></span><span>تصميم وبرمجة: <b dir="ltr">horoof.top</b></span><span>لطلب المزيد تواصل واتس اب: <b dir="ltr">0545782534</b></span></footer>
+<footer id="rights"><span>إشراف: <b>أ. هدى نهاري</b></span><span>تصميم وبرمجة: <b dir="ltr">horoof.top</b></span><span>لطلب المزيد تواصل واتس اب: <a id="whatsapp" dir="ltr" href="https://wa.me/966545782534" target="_blank" rel="noopener noreferrer" aria-label="تواصل واتس اب 0545782534">0545782534</a></span></footer>
 </main>
 <section id="world" class="screen" hidden>
 <div id="scene"></div>
