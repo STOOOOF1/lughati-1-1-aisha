@@ -1,0 +1,19 @@
+{
+  "id": "./",
+  "name": "مغامرة لغتي: وادي الصفحات",
+  "short_name": "مغامرة لغتي",
+  "description": "لعبة عربية ثلاثية الأبعاد لمراجعة لغتي للصف الأول الابتدائي. تعمل بلا إنترنت.",
+  "lang": "ar",
+  "dir": "rtl",
+  "start_url": "./",
+  "scope": "./",
+  "display": "fullscreen",
+  "background_color": "#74cbff",
+  "theme_color": "#74cbff",
+  "categories": ["education", "games", "kids"],
+  "icons": [
+    {"src": "app/icon-192.png", "sizes": "192x192", "type": "image/png", "purpose": "any"},
+    {"src": "app/icon-512.png", "sizes": "512x512", "type": "image/png", "purpose": "any"},
+    {"src": "app/icon-512.png", "sizes": "512x512", "type": "image/png", "purpose": "maskable"}
+  ]
+}

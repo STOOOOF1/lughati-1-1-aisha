@@ -9,7 +9,8 @@ function updateSound() {
 }
 window.updateSound = updateSound;
 $('#sound').onclick = () => { sound.mute(!sound.muted); updateSound(); if (!sound.muted) { if (screen === 'world') play?.replay(); else if (screen === 'light') sound.play(...(light?.replay || [])); else if (screen === 'start') sound.play('welcome'); } };
-$('#full').hidden = !document.fullscreenEnabled;
+const noFull = !document.fullscreenEnabled || matchMedia('(display-mode:fullscreen)').matches; // التطبيق المثبّت يملأ الشاشة أصلًا
+$('#full').hidden = noFull;
 $('#full').onclick = async () => { try { if (document.fullscreenElement) await document.exitFullscreen(); else await document.documentElement.requestFullscreen(); } catch {} };
 function dialog(html) { $('#content').innerHTML = html; if (!modal.open) modal.showModal(); }
 $('#close').onclick = () => modal.close();
@@ -35,7 +36,7 @@ $('#prefs').onclick = () => {
 };
 function show(id) {
   screen = id; for (const el of document.querySelectorAll('.screen')) { el.hidden = el.id !== id; el.scrollTop = 0; }
-  document.body.dataset.screen = id; $('#back').hidden = id === 'start'; $('#full').hidden = !document.fullscreenEnabled; if (id !== 'world') $('#hub').hidden = true;
+  document.body.dataset.screen = id; $('#back').hidden = id === 'start'; $('#full').hidden = noFull; if (id !== 'world') $('#hub').hidden = true;
 }
 function closeWorlds() { play?.dispose(); play = null; light?.stop(); }
 function home() { closeWorlds(); sound.stop(); show('start'); updateEntry(); }

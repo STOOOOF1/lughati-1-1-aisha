@@ -1,5 +1,6 @@
 """يجمع اللعبة كلها في ملف HTML واحد يعمل بالنقر عليه بلا إنترنت."""
 from base64 import b64encode
+from hashlib import sha256
 from pathlib import Path
 import json, re, sys
 
@@ -15,6 +16,7 @@ def script(path):
 
 def bundle(output):
     html = read('index.html')
+    html = re.sub(r'<link rel="(?:manifest|apple-touch-icon)"[^>]*>', '', html)  # للتثبيت من الموقع فقط
     html = re.sub(r'<link rel="stylesheet" href="([^"]+)">', lambda m: '<style>' + read(m[1]) + '</style>', html)
     assets, inline = {}, {}
     for path in sorted((root / 'assets').rglob('*')):
@@ -41,5 +43,23 @@ def bundle(output):
     output.write_text(html, encoding='utf8')
     print(output.name, round(output.stat().st_size / 1e6, 1), 'MB')
 
+def offline():
+    """قائمة الملفات التي يحفظها sw.js على الجهاز، ببصماتها وأحجامها."""
+    page = read('index.html')
+    names = ['index.html'] + re.findall(r'(?:src|href)="(?!data:|#|https?:)([^"]+)"', page)
+    names += [p.relative_to(root).as_posix() for p in sorted((root / 'assets').rglob('*')) if p.is_file() and 'licenses' not in p.parts]
+    names += ['assets/licenses/credits.txt', 'app/icon-192.png', 'app/icon-512.png']
+    names = list(dict.fromkeys(names))
+    def replace(path, pattern, text):
+        new, n = re.subn(pattern, lambda m: text, read(path), count=1, flags=re.M)
+        assert n == 1, path
+        (root / path).write_text(new, encoding='utf8')
+    total = round(sum((root / n).stat().st_size for n in names) / 1e6, 1)
+    replace('js/app.js', r'const size = [\d.]+, fileSize = [\d.]+;', f"const size = {total}, fileSize = {round((root / 'Lughati.html').stat().st_size / 1e6, 1)};")
+    files = {n: [b64encode(sha256((root / n).read_bytes()).digest()).decode(), (root / n).stat().st_size] for n in names}
+    replace('sw.js', r'^const files = .*;$', 'const files = ' + json.dumps(files, ensure_ascii=False, separators=(',', ':')) + ';')
+    print('sw.js', len(files), 'files', total, 'MB')
+
 if __name__ == '__main__':
     bundle(Path(sys.argv[1] if len(sys.argv) > 1 else root / 'Lughati.html'))
+    if len(sys.argv) < 2: offline()

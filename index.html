@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>مغامرة لغتي | الصف الأول</title>
-<link rel="icon" href="assets/img/bear.svg"><link rel="stylesheet" href="style.css"><link rel="stylesheet" href="light.css">
+<link rel="icon" href="assets/img/bear.svg"><link rel="manifest" href="manifest.webmanifest"><link rel="apple-touch-icon" href="app/icon-180.png"><meta name="theme-color" content="#74cbff"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="مغامرة لغتي"><meta name="apple-mobile-web-app-status-bar-style" content="black-translucent"><link rel="stylesheet" href="style.css"><link rel="stylesheet" href="light.css">
 </head>
 <body>
 <svg style="display:none" xmlns="http://www.w3.org/2000/svg">
@@ -26,7 +26,7 @@
 <label for="player">ما اسمك؟</label>
 <div class="input"><svg><use href="#person"/></svg><input id="player" required maxlength="32" autocomplete="off" placeholder="اكتب اسمك هنا" pattern=".*\S.*"></div>
 <button class="green" id="play"><span>ابدأ المغامرة</span><svg><use href="#arrow"/></svg></button>
-<button type="button" id="help"><b>؟</b> كيف ألعب؟</button>
+<div id="links"><button type="button" id="help"><b>؟</b> كيف ألعب؟</button><button type="button" id="get" hidden><b><svg><use href="#arrow"/></svg></b> حمّل اللعبة</button></div>
 </form>
 </div>
 <footer id="rights"><span>إشراف: <b>أ. هدى نهاري</b></span><span>تصميم وبرمجة: <b dir="ltr">horoof.top</b></span><span>لطلب المزيد تواصل واتس اب: <a id="whatsapp" dir="ltr" href="https://wa.me/966545782534?text=%D8%A7%D9%84%D8%B3%D9%84%D8%A7%D9%85%20%D8%B9%D9%84%D9%8A%D9%83%D9%85%20%D9%88%D8%B1%D8%AD%D9%85%D8%A9%20%D8%A7%D9%84%D9%84%D9%87%20%D9%88%D8%A8%D8%B1%D9%83%D8%A7%D8%AA%D9%87%0A%D8%A7%D8%B7%D9%84%D8%B9%D8%AA%20%D8%B9%D9%84%D9%89%20%D9%84%D8%B9%D8%A8%D8%A9%20%C2%AB%D9%85%D8%BA%D8%A7%D9%85%D8%B1%D8%A9%20%D9%84%D8%BA%D8%AA%D9%8A%C2%BB%20%D9%88%D8%A3%D8%B9%D8%AC%D8%A8%D8%AA%D9%86%D9%8A%D8%8C%20%D9%88%D8%A3%D8%B1%D8%BA%D8%A8%20%D9%81%D9%8A%20%D9%85%D8%B9%D8%B1%D9%81%D8%A9%20%D8%A7%D9%84%D9%85%D8%B2%D9%8A%D8%AF%20%D8%B9%D9%86%D9%87%D8%A7%20%D9%88%D8%B9%D9%86%20%D8%A3%D8%B9%D9%85%D8%A7%D9%84%D9%83%D9%85%20%D8%A7%D9%84%D8%AA%D8%B9%D9%84%D9%8A%D9%85%D9%8A%D8%A9." target="_blank" rel="noopener noreferrer" aria-label="تواصل واتس اب 0545782534">0545782534</a></span></footer>
@@ -86,4 +86,5 @@
 <script src="js/zones/9-tower.js"></script>
 <script src="js/zones/hub.js"></script>
 <script src="js/game.js"></script>
+<script src="js/app.js"></script>
 </body></html>

@@ -35,6 +35,13 @@ for (const file of fs.readdirSync('assets/audio')) assert.ok(audio.has(file.repl
 for (const name of images) assert.ok(fs.statSync('assets/img/'+name+'.svg').size > 200, name);
 assert.ok(plain(stations[3].tasks[0].choices).includes('إِ'), 'الهمزة المكسورة');
 
+// قائمة العمل بلا إنترنت مطابقة للملفات، وإلا رفض المتصفح تنزيلها
+const offline = JSON.parse(/^const files = (.*);$/m.exec(read('sw.js'))[1]);
+for (const [file, [hash]] of Object.entries(offline)) assert.equal(require('node:crypto').createHash('sha256').update(fs.readFileSync(file)).digest('base64'), hash, file + ': شغّل python3 bundle.py');
+for (const [, file] of read('index.html').matchAll(/<script src="([^"]+)"/g)) assert.ok(offline[file], file);
+for (const name of audio) assert.ok(offline['assets/audio/' + name + '.mp3'], name);
+for (const file of ['assets/three.min.js', 'assets/models.js', 'assets/sfx.mp3']) assert.ok(offline[file], file);
+
 // ٢. المحرك: كل إجابة صحيحة وخاطئة
 assert.equal(Engine.total, 74);
 assert.deepEqual(counts.map((n, i) => Engine.firstOf(i + 1) - Engine.firstOf(i)), counts);
