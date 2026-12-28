@@ -98,6 +98,10 @@ const tests = {
     const pdf = await page.pdf({preferCSSPageSize: true, printBackground: true}); assert.equal((pdf.toString('latin1').match(/\/Type\s*\/Page\b(?!s)/g) || []).length, 1, 'صفحة واحدة');
     await page.evaluate(() => window.print = () => window.printed = true); await page.click('#print'); assert.ok(await page.evaluate(() => window.printed)); await page.click('#again'); await page.click('#no'); assert.equal((await t.save()).done, 74); await t.end();
   },
+  async تجوّل_بعد_الشهادة() {
+    const t = await open({data: {done: 74}, play: false}), {page} = t; await page.click('#play'); await page.click('#tour'); await t.until(() => window.lughati?.state().zone === 9 && lughati.state().mode === 'free'); await page.evaluate(() => lughati.enter(5)); await t.until(() => lughati.state().zone === 5 && lughati.state().mode === 'free'); assert.ok(await page.locator('#review').isVisible());
+    await page.click('#hub'); await t.until(() => lughati.state().zone === 9 && lughati.state().mode === 'free'); await page.click('#goal'); await page.waitForSelector('#award:not([hidden])', {timeout: 20000}); await t.end();
+  },
   async بلا_WebGL() {
     const t = await open({data: {done: 3}, play: false, init: () => { const f = HTMLCanvasElement.prototype.getContext; HTMLCanvasElement.prototype.getContext = function (k, ...a) { return /webgl/.test(k) ? null : f.call(this, k, ...a); }; }}); await t.page.click('#play'); await t.page.waitForSelector('#light:not([hidden])'); assert.ok(!t.requests.some(r => /three|models/.test(r)), 'لا تُحمّل المكتبة'); await t.end();
   },

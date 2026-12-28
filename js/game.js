@@ -71,5 +71,6 @@ async function open() {
 }
 function openLight() { show('light'); light ??= createLight({onFinish: award}); light.start(); }
 function award() { closeWorlds(); show('award'); showAward(save.data.name); }
+$('#tour').onclick = () => { if (save.data.quality === 0) save.write({quality: 1}); open(); };
 setupAward({onAgain() { confirmReset('ستبدأ لعبة جديدة ويُمسح التقدّم الحالي.', () => { save.reset(''); input.value = ''; home(); }); }});
 updateSound(); document.fonts.load('50px Naskh', 'س'); document.fonts.load('50px Baloo', 'س');

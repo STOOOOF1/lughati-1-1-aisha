@@ -371,7 +371,7 @@ function createPlay({quality, onAward, onHome}) {
   function tick(time) {
     if (!running) return; handle = requestAnimationFrame(tick); const real = (time - last) / 1000; last = time; frameMs = damp(frameMs, real * 1000, 2, .1);
     if (document.querySelector('dialog[open]')) { clear(); return; }
-    const dt = Math.min(.1, Math.max(.001, real)); now += dt; simulate(dt); z.runUpdates(dt); draw(dt);
+    const dt = Math.min(.1, Math.max(.001, real)); now += dt; simulate(dt); if (!running) return; z.runUpdates(dt); if (running) draw(dt); // قد يُغلق المشهد أثناء الخطوة
   }
   function simulate(dt) {
     let w = null; away = Math.max(0, away - dt);

@@ -912,7 +912,7 @@ THE SOFTWARE.
 <div id="page-back" hidden><div class="page"></div><p>عادت صفحة إلى الكتاب!</p><div class="row"><button id="page-stay" type="button">أتجوّل هنا</button><button id="page-go" class="green" type="button"><span></span><svg><use href="#arrow"/></svg></button></div></div>
 </section>
 <section id="light" class="screen" hidden></section>
-<section id="award" class="screen shade" hidden><div><canvas id="paper" width="1650" height="1275"></canvas><div class="row"><button id="save" class="green">حفظ الشهادة</button><button id="print">طباعة</button><button id="again">لعبة جديدة</button></div></div></section>
+<section id="award" class="screen shade" hidden><div><canvas id="paper" width="1650" height="1275"></canvas><div class="row"><button id="save" class="green">حفظ الشهادة</button><button id="print">طباعة</button><button id="tour">أتجوّل في الوادي</button><button id="again">لعبة جديدة</button></div></div></section>
 <div id="fade" hidden></div>
 <nav>
 <button class="circle" aria-label="الصوت" id="sound"><svg><use href="#volume"/></svg></button>
@@ -3379,7 +3379,7 @@ function createPlay({quality, onAward, onHome}) {
   function tick(time) {
     if (!running) return; handle = requestAnimationFrame(tick); const real = (time - last) / 1000; last = time; frameMs = damp(frameMs, real * 1000, 2, .1);
     if (document.querySelector('dialog[open]')) { clear(); return; }
-    const dt = Math.min(.1, Math.max(.001, real)); now += dt; simulate(dt); z.runUpdates(dt); draw(dt);
+    const dt = Math.min(.1, Math.max(.001, real)); now += dt; simulate(dt); if (!running) return; z.runUpdates(dt); if (running) draw(dt); // قد يُغلق المشهد أثناء الخطوة
   }
   function simulate(dt) {
     let w = null; away = Math.max(0, away - dt);
@@ -5776,6 +5776,7 @@ async function open() {
 }
 function openLight() { show('light'); light ??= createLight({onFinish: award}); light.start(); }
 function award() { closeWorlds(); show('award'); showAward(save.data.name); }
+$('#tour').onclick = () => { if (save.data.quality === 0) save.write({quality: 1}); open(); };
 setupAward({onAgain() { confirmReset('ستبدأ لعبة جديدة ويُمسح التقدّم الحالي.', () => { save.reset(''); input.value = ''; home(); }); }});
 updateSound(); document.fonts.load('50px Naskh', 'س'); document.fonts.load('50px Baloo', 'س');
 
