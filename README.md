@@ -12,10 +12,10 @@
 
 ### المقارنة بالنسخة السابقة
 
-النسخة السابقة باقية على `main`. لتشغيل النسختين معًا:
+النسخة السابقة محفوظة في السجل عند الإيداع `d99bd42`. لتشغيل النسختين معًا:
 
 ```
-git worktree add ../lughati-old main
+git worktree add ../lughati-old d99bd42
 python3 -m http.server 3001 --directory ../lughati-old    # القديمة
 python3 -m http.server 3000                               # الجديدة
 ```
