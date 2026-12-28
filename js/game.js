@@ -31,7 +31,7 @@ $('#prefs').onclick = () => {
   $('#content').querySelectorAll('[data-channel]').forEach(slider => slider.oninput = () => { sound.setLevel(slider.dataset.channel, slider.valueAsNumber); slider.previousElementSibling.textContent = number(slider.valueAsNumber) + '٪'; updateSound(); });
   $('#sample').onclick = () => { sound.mute(false); updateSound(); sound.play('welcome'); sound.effect('letter'); };
   $('#calm').onchange = e => save.write({calm: e.target.checked});
-  $('#content').querySelectorAll('[data-q]').forEach(b => b.onclick = () => { const quality = +b.dataset.q; if (quality === save.data.quality) { modal.close(); return; } save.write({quality}); modal.close(); if (screen === 'world' || screen === 'light') { closeWorlds(); open(); } });
+  $('#content').querySelectorAll('[data-q]').forEach(b => b.onclick = () => { const quality = +b.dataset.q; if (quality === save.data.quality && (screen === 'light') === (quality === 0)) { modal.close(); return; } save.write({quality}); modal.close(); if (screen === 'world' || screen === 'light') { play?.dispose(); play = null; open(); } });
   $('#credits').onclick = async () => { let text = $('#licenses')?.textContent; try { text ||= await (await fetch('assets/licenses/credits.txt')).text(); } catch {} dialog('<h2>المصادر والتراخيص</h2><pre dir="ltr"></pre>'); $('#content pre').textContent = text || 'assets/licenses/credits.txt'; };
 };
 function show(id) {
@@ -46,11 +46,14 @@ function updateEntry() {
   $('#play span').textContent = same && save.data.done >= Engine.total ? 'عرض الشهادة' : same && save.data.done ? 'أكمل المغامرة' : 'ابدأ المغامرة';
 }
 input.oninput = () => { input.setCustomValidity(''); updateEntry(); }; updateEntry();
+// ملفات العالم ثلاثي الأبعاد. تُعاد المحاولة مرتين بعنوان جديد قبل إعلان الفشل.
 let loading;
-function loadThree() {
-  const files = [['THREE', 'assets/three.min.js'], ['lughatiModels', 'assets/models.js']].filter(([name]) => !window[name]);
-  return loading ??= Promise.all(files.map(([, src]) => new Promise(done => { const s = document.createElement('script'); s.src = asset(src); s.onload = s.onerror = done; document.head.append(s); }))).then(() => { loading = null; });
+const script = src => new Promise(done => { const s = document.createElement('script'); s.src = src; s.onload = s.onerror = done; document.head.append(s); });
+async function load(name, file) {
+  for (let i = 0; i < 3 && !window[name]; i++) { if (i) await new Promise(r => setTimeout(r, 500 * i)); await script(asset(file) + (i && !window.embeddedAssets ? '?r=' + Date.now() : '')); }
+  return !!window[name];
 }
+const loadThree = () => loading ??= Promise.all([load('THREE', 'assets/three.min.js'), load('lughatiModels', 'assets/models.js')]).then(ok => { loading = null; return ok.every(Boolean); });
 const webgl = () => { try { const gl = document.createElement('canvas').getContext('webgl2'); const ok = !!gl; gl?.getExtension('WEBGL_lose_context')?.loseContext(); return ok; } catch { return false; } };
 $('#entry').onsubmit = e => {
   e.preventDefault(); if (pending) return; player = input.value.trim();
@@ -59,19 +62,31 @@ $('#entry').onsubmit = e => {
   if (save.data.done >= Engine.total) return award(); open();
 };
 async function open() {
-  if (pending) return; pending = true; input.blur(); const fresh = !save.data.intro; if (fresh) sound.play('go');
+  if (pending) return; pending = true; input.blur(); const fresh = !save.data.intro;
   try {
-    if (save.data.quality !== 0 && webgl()) {
-      $('#play').classList.add('busy'); await loadThree(); $('#play').classList.remove('busy');
-      if (window.THREE && window.lughatiModels) { show('world'); play = createPlay({quality: save.data.quality, onAward: award, onHome: home}); window.lughati = play;
-        const {stage} = Engine.locate(save.data.done); if (stage >= stations.length) await play.enter(play.HUB); else await play.enter(stage, {fade: !fresh, arrive: true}); if (fresh) await playIntro(play); else sound.play(stage % 2 ? 'next' : 'next2'); return; }
-    }
-    openLight();
-  } catch (error) { console.error(error); try { play?.dispose(); } catch {} play = null; openLight(); }
+    if (save.data.quality === 0) return openLight();
+    if (!webgl()) return trouble('graphics');
+    if (fresh) sound.play('go'); $('#play').classList.add('busy'); const loaded = await loadThree(); $('#play').classList.remove('busy');
+    if (!loaded) return trouble('files');
+    light?.stop(); show('world'); play = createPlay({quality: save.data.quality, onAward: award, onHome: home}); window.lughati = play;
+    const {stage} = Engine.locate(save.data.done); if (stage >= stations.length) await play.enter(play.HUB); else await play.enter(stage, {fade: !fresh, arrive: true}); if (fresh) await playIntro(play); else sound.play(stage % 2 ? 'next' : 'next2');
+  } catch (error) { console.error(error); try { play?.dispose(); } catch {} play = null; trouble('error', error); }
   finally { pending = false; }
 }
-function openLight() { show('light'); light ??= createLight({onFinish: award}); light.start(); }
+// لا ينتقل اللعب إلى الرسوم المسطّحة بصمت: يُذكر السبب، ويختار اللاعب.
+function trouble(why, error) {
+  if (screen === 'world') home();
+  dialog('<h2>لم يُفتح الوادي</h2><p>' + {
+    files: 'لم يكتمل تنزيل رسوم الوادي. تأكّد من الإنترنت ثم أعد المحاولة.',
+    graphics: 'المتصفح لا يشغّل الرسوم ثلاثية الأبعاد الآن. أغلق النوافذ الأخرى أو حدّث المتصفح، ثم أعد المحاولة.',
+    error: 'حدث خطأ أثناء رسم الوادي. أعد المحاولة.'}[why] + '</p><div class="row"><button id="again3d" class="green">أعد المحاولة</button><button id="flat">العب برسوم بسيطة</button></div>' + (error ? '<pre dir="ltr" class="why"></pre>' : ''));
+  if (error) $('#content .why').textContent = String(error.message || error).slice(0, 160);
+  $('#again3d').onclick = () => { modal.close(); open(); };
+  $('#flat').onclick = () => { modal.close(); if (why !== 'files') save.write({quality: 0}); openLight(); }; // انقطاع الإنترنت عابر، فلا يُحفظ
+}
+const deep = () => { save.write({quality: save.data.quality || 1}); open(); };
+function openLight() { closeWorlds(); show('light'); light ??= createLight({onFinish: award, onDeep: deep}); light.start(); }
 function award() { closeWorlds(); show('award'); showAward(save.data.name); }
-$('#tour').onclick = () => { if (save.data.quality === 0) save.write({quality: 1}); open(); };
+$('#tour').onclick = deep;
 setupAward({onAgain() { confirmReset('ستبدأ لعبة جديدة ويُمسح التقدّم الحالي.', () => { save.reset(''); input.value = ''; home(); }); }});
 updateSound(); document.fonts.load('50px Naskh', 'س'); document.fonts.load('50px Baloo', 'س');

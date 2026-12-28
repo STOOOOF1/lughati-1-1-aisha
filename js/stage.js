@@ -2,7 +2,8 @@
 function createStage(host, quality) {
   const T = window.THREE; Kit.init();
   const canvas = document.createElement('canvas');
-  const gl = canvas.getContext('webgl2', {antialias: quality === 2 || devicePixelRatio < 1.5, alpha: false, powerPreference: 'high-performance'});
+  let gl = canvas.getContext('webgl2', {antialias: quality === 2 || devicePixelRatio < 1.5, alpha: false, powerPreference: 'high-performance'});
+  if (!gl) gl = canvas.getContext('webgl2'); // بعض الأجهزة ترفض الخيارات الإضافية
   if (!gl) throw new Error('WebGL 2 unavailable');
   const renderer = new T.WebGLRenderer({canvas, context: gl});
   renderer.shadowMap.enabled = true; renderer.shadowMap.type = T.PCFSoftShadowMap;

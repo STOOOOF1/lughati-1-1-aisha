@@ -1,5 +1,5 @@
 // الوضع الخفيف ثنائي الأبعاد: المنهج كاملًا بالمحرك والحفظ نفسيهما، بلا WebGL.
-function createLight({onSolved = () => {}, onFinish = () => {}, onStage = () => {}} = {}) {
+function createLight({onSolved = () => {}, onFinish = () => {}, onStage = () => {}, onDeep = () => {}} = {}) {
   const root = $('#light');
   const trailWords = ['شمس','بيت','توت','جمل','ورد','نمر','باب','صقر','رمل'];
   const pageStar = '<svg class="lt-leaf" viewBox="0 0 48 60" aria-hidden="true"><path d="M4 3h28l12 12v42H4Z" fill="#fffefa" stroke="#e2b65a"/><path d="M32 3v12h12" fill="#f7dfa6" stroke="#e2b65a"/><path d="m24 18 4.4 8.9 9.8 1.4-7.1 6.9 1.7 9.8-8.8-4.6-8.8 4.6 1.7-9.8-7.1-6.9 9.8-1.4Z" fill="#ffce2e" stroke="#e09a17"/></svg>';
@@ -7,7 +7,7 @@ function createLight({onSolved = () => {}, onFinish = () => {}, onStage = () => 
   root.innerHTML =
     '<canvas class="lt-view" aria-hidden="true"></canvas>' +
     '<div class="lt-hud"><button class="lt-go"><img src="' + asset('assets/img/star.svg') + '" alt="" draggable="false"><span></span></button>' +
-      '<div class="lt-slots" aria-hidden="true"></div>' +
+      '<div class="lt-slots" aria-hidden="true"></div><button class="lt-deep">' + icon('expand') + 'الوادي المجسّم</button>' +
       '<div class="lt-score">' + pageStar + '<span></span></div>' +
       '<div class="lt-pads"><button class="circle" data-way="1" aria-label="إلى الأمام">' + arrow + '</button><button class="circle lt-back" data-way="-1" aria-label="إلى الخلف">' + arrow + '</button></div>' +
       '<button class="circle lt-jump" aria-label="اقفز">' + arrow + '</button></div>' +
@@ -465,6 +465,7 @@ function createLight({onSolved = () => {}, onFinish = () => {}, onStage = () => 
     function set(i) { index = i; theme = themes[i]; sparks = []; walk = y = vy = squash = 0; face = 1; }
 
     find('.lt-go').onclick = () => { auto = goal; };
+    find('.lt-deep').onclick = onDeep;
     canvas.onpointerdown = e => {
       if (!active) return;
       const at = s - (e.offsetX / canvas.clientWidth * w - w * .7) / u;

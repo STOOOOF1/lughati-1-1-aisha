@@ -103,7 +103,17 @@ const tests = {
     await page.click('#hub'); await t.until(() => lughati.state().zone === 9 && lughati.state().mode === 'free'); await page.click('#goal'); await page.waitForSelector('#award:not([hidden])', {timeout: 20000}); await t.end();
   },
   async بلا_WebGL() {
-    const t = await open({data: {done: 3}, play: false, init: () => { const f = HTMLCanvasElement.prototype.getContext; HTMLCanvasElement.prototype.getContext = function (k, ...a) { return /webgl/.test(k) ? null : f.call(this, k, ...a); }; }}); await t.page.click('#play'); await t.page.waitForSelector('#light:not([hidden])'); assert.ok(!t.requests.some(r => /three|models/.test(r)), 'لا تُحمّل المكتبة'); await t.end();
+    const t = await open({data: {done: 8}, play: false, init: () => { const f = HTMLCanvasElement.prototype.getContext; HTMLCanvasElement.prototype.getContext = function (k, ...a) { return /webgl/.test(k) ? null : f.call(this, k, ...a); }; }}); await t.page.click('#play'); await t.page.click('#flat'); await t.page.waitForSelector('#light:not([hidden])'); assert.equal((await t.save()).quality, 0); await t.page.click('.lt-deep'); await t.page.click('#flat'); assert.ok(!t.requests.some(r => /three|models/.test(r)), 'لا تُحمّل المكتبة'); await t.end();
+  },
+  async تعذّر_التنزيل() { // لا انتقال صامت إلى الرسوم البسيطة، والعودة إلى الوادي ممكنة دائمًا
+    if (url.startsWith('file:') && url.includes('Lughati.html')) return; // كل شيء مضمّن فيه
+    const c = await browser.newContext({viewport: {width: 412, height: 800}}), p = await c.newPage(); let fail = Infinity; await p.route(/three\.min|models\.js/, r => fail-- > 0 ? r.abort() : r.continue());
+    await p.goto(url); await p.fill('#player', 'سارة'); await p.click('#play'); await p.waitForSelector('#again3d', {timeout: 15000}); assert.ok(await p.isHidden('#light')); assert.ok(await p.isHidden('.why').catch(() => true));
+    await p.click('#flat'); await p.waitForSelector('#light:not([hidden])'); assert.equal(await p.evaluate(() => save.data.quality), 1, 'انقطاع عابر لا يُحفظ');
+    const box = s => p.locator(s).boundingBox(), d = await box('.lt-deep'); for (const s of ['.lt-go', '.lt-slots', '.lt-score', '.lt-jump']) { const o = await box(s); assert.ok(d.y >= o.y + o.height || d.y + d.height <= o.y || d.x >= o.x + o.width || d.x + d.width <= o.x, 'تراكب ' + s); }
+    if (opt.shots) await p.screenshot({path: opt.shots + '/deep.png'});
+    await p.click('#prefs'); await p.click('[data-q="1"]'); await p.waitForSelector('#again3d', {timeout: 15000}); if (opt.shots) await p.screenshot({path: opt.shots + '/trouble.png'}); await p.click('#close'); assert.ok(await p.isVisible('#light'), 'يبقى اللعب');
+    fail = 1; await p.click('.lt-deep'); await p.waitForFunction(() => document.body.dataset.screen === 'world' && window.lughati?.state().zone === 0, null, {timeout: 30000}); await c.close(); // فشل مرة ثم نجح وحده
   },
   async جودة_وحركة() {
     const t = await open({data: {done: 1}}), {page} = t; const pick = async q => { await page.click('#prefs'); await page.click(`[data-q="${q}"]`); }; await pick(0); await page.waitForSelector('#light:not([hidden])'); await pick(2); await t.until(() => document.body.dataset.screen === 'world' && window.lughati?.state().zone !== undefined && lughati.state().mode === 'free', null, 40000); const s = await t.state(); assert.equal(s.done, 1); assert.ok(s.calls <= 200 && s.triangles <= 300000, JSON.stringify(s));

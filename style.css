@@ -31,6 +31,7 @@ input::placeholder{color:#8197ac}
 #links b{background:#1f9ade;color:white;border-radius:50%;width:1.28em;line-height:1.28}
 #links svg{width:.85em;height:.85em;transform:rotate(-90deg);vertical-align:-.06em}
 #getting{min-height:96px}#getting ol{text-align:start;margin:0 0 12px;padding-inline-start:1.6em;font-size:17px;line-height:1.7}#getting .done{color:#2b7d0c}
+#modal .why{font-size:13px;white-space:pre-wrap;opacity:.7}
 #modal progress{width:100%;height:20px;accent-color:#48ba14}#modal a{color:var(--blue)}
 nav,.row,.score{display:flex;align-items:center;justify-content:center;gap:12px}
 nav{position:fixed;z-index:20;direction:ltr;top:max(var(--gap),env(safe-area-inset-top));left:max(var(--gap),env(safe-area-inset-left))}

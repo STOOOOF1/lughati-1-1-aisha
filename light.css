@@ -18,6 +18,7 @@
 #light .lt-slots b{font:400 34px/1.5 Naskh,serif;padding:0 26px;color:#673408;background:linear-gradient(#fff6a8,#ffc52e);border:3px solid #fff;border-radius:30px;animation:lt-pop .45s}
 @keyframes lt-pop{0%{transform:scale(.3)}70%{transform:scale(1.18)}}
 #light .lt-score{position:absolute;top:var(--lt-top);right:var(--lt-right);display:flex;align-items:center;gap:8px;height:50px;padding:0 14px;background:#163b66e8;color:#fff;border:3px solid #fff;border-radius:40px;white-space:nowrap}
+#light .lt-deep{position:absolute;bottom:calc(var(--lt-bottom) + clamp(72px,15vmin,108px) + 18px);right:var(--lt-right);padding:2px 14px;font-size:18px;background:#0873b8;color:#fff;border:3px solid #fff;white-space:nowrap}
 #light .lt-leaf{width:auto;height:1.6em;stroke-width:2.5}
 #light .lt-pads{position:absolute;bottom:var(--lt-bottom);left:var(--lt-left);display:flex;direction:ltr;gap:12px}
 #light .lt-pads button,#light .lt-jump{width:clamp(60px,13vmin,92px);height:clamp(60px,13vmin,92px);font-size:clamp(26px,5vmin,36px);touch-action:none}
