@@ -1,0 +1,11 @@
+
+3D models (all CC0 1.0, converted to one compact file, assets/models.js, by tools/build-models.mjs):
+KayKit asset packs by Kay Lousberg - https://kaylousberg.com - https://github.com/KayKit-Game-Assets
+Nature Kit and Train Kit by Kenney - https://kenney.nl
+(packs fetched from the npm mirror @nice2dev/assets-3d-games)
+
+Sound effects (all CC0 1.0, cut and mixed into assets/sfx.mp3 by tools/build-audio.py):
+Kenney RPG Audio and Impact Sounds - https://kenney.nl ; OpenGameArt and Freesound CC0 recordings
+collected in the npm package game-sound-effects ; SFX Kit by Wyzowl via npm @fastmotion/sfx
+https://creativecommons.org/publicdomain/zero/1.0/
+The game has sound effects and nature ambience only: no music.

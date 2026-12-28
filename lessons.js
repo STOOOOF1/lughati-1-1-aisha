@@ -34,8 +34,9 @@ for(const id of ['book','bag','girl','fish','car']){
     {image:id,result:answer+' '+words[id],reply:[id+'2'],retry:[girl?'hintGirl':male?'hintM':'hintF'],hint:girl?'للبنت نكسر التاء':male?'كتاب اسم مذكّر':'هذا الاسم مؤنّث'});
 }
 ['rabbit','plane','giraffe','camel','sun','rose','goat'].forEach((id,i)=>{
+  // الهمزة المكسورة في أول الكلمة تُكتب تحت الألف: إِ
   const initial=words[id][0], other='طزجشومأ'[i];
-  task(3,'اختر أوّل حرف مع حركته','',[initial+'َ',initial+'ِ',initial+'ُ',other+'َ'],initial+'َ',[id,'first'],
+  task(3,'اختر أوّل حرف مع حركته','',[initial+'َ',(initial==='أ'?'إ':initial)+'ِ',initial+'ُ',other+'َ'],initial+'َ',[id,'first'],
     {image:id,result:words[id],hint:'اسمع الفتحة في أوّل الكلمة',retry:['listenFirst',id],reply:['fat'+(i+1),id]});
 });
 const letters=['م','ف','ش','ت','ج','ن'], sounds=['m','f','sh','t','j','n'];

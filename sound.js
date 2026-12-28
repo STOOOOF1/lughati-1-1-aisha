@@ -1,10 +1,12 @@
-// Use a shared clock for voice, the seamless outdoor loop and small rewards.
+// Use a shared clock for voice, the seamless outdoor loop and recorded effects.
 // A plain media element also supports opening the unpacked folder via file://.
 function createSound(settings, urlFor) {
   const AudioEngine = window.AudioContext || window.webkitAudioContext;
   const localFiles = location.protocol === 'file:' && !window.embeddedAssets;
   const cache = new Map();
-  const levels = {voice: settings.voiceLevel ?? 95, nature: settings.natureLevel ?? 52};
+  const levels = {voice: settings.voiceLevel ?? 95, nature: settings.natureLevel ?? 52, effects: settings.effectsLevel ?? 70};
+  const sprite = window.lughatiEffects || {};
+  let effects, effectBus, spriteBuffer, lastStep = 0, stepSide = 0;
   const mediaVoice = new Audio();
   const mediaNature = new Audio();
   let ctx, speech, background, loop, current, playing = false;
@@ -13,7 +15,7 @@ function createSound(settings, urlFor) {
 
   function load(name) {
     if (!cache.has(name)) {
-      if (cache.size >= 18) cache.delete(cache.keys().next().value);
+      if (cache.size >= 24) cache.delete(cache.keys().next().value);
       const promise = fetch(url(name))
         .then(response => {
           if (!response.ok) throw new Error('Missing audio ' + name);
@@ -34,6 +36,7 @@ function createSound(settings, urlFor) {
     const forest = quiet ? 0 : levels.nature / 100 * (playing ? .26 : 1);
     if (ctx) {
       volume(speech, teacher, .012);
+      volume(effectBus, quiet ? 0 : levels.effects / 100 * (playing ? .55 : 1), .03);
       volume(background, forest, quiet || playing ? .032 : .34);
     }
     if (mediaVoice.src) mediaVoice.volume = teacher;
@@ -68,6 +71,10 @@ function createSound(settings, urlFor) {
         try { ctx = new AudioEngine(); } catch { ctx = null; }
         if (ctx) {
           speech = ctx.createGain();
+          effectBus = ctx.createGain();
+          effectBus.connect(ctx.destination);
+          if (!localFiles) spriteBuffer ??= fetch(urlFor('assets/sfx.mp3')).then(r => r.arrayBuffer())
+            .then(data => ctx.decodeAudioData(data)).then(buffer => effects = buffer).catch(() => {});
           background = ctx.createGain();
           background.gain.value = 0;
           speech.connect(ctx.destination);
@@ -95,6 +102,7 @@ function createSound(settings, urlFor) {
   }
   function play(...names) {
     stop();
+    log.push('voice:' + names.join('+'));
     if (muted || !levels.voice || !names.length) return;
     unlock();
     const id = turn;
@@ -130,17 +138,34 @@ function createSound(settings, urlFor) {
     }
     next(0);
   }
-  function ping() {
-    if (!ctx || muted || document.hidden) return;
-    const tone = ctx.createOscillator(), gain = ctx.createGain(), t = ctx.currentTime;
-    tone.frequency.setValueAtTime(570,t);
-    tone.frequency.exponentialRampToValueAtTime(970,t+.09);
-    gain.gain.setValueAtTime(0,t);
-    gain.gain.linearRampToValueAtTime(playing ? .012 : .036,t+.008);
-    gain.gain.exponentialRampToValueAtTime(.0001,t+.15);
-    tone.connect(gain).connect(ctx.destination);
-    tone.start(t);
-    tone.stop(t+.16);
+  // مؤثر قصير من الملف المجمّع. variants: عدد النسخ المرقّمة مثل grass1..grass4.
+  const log = [];
+  function effect(name, {gain = 1, rate = 1, pan = 0, variants = 0} = {}) {
+    if (variants) name += 1 + Math.floor(Math.random() * variants);
+    log.push(name); if (log.length > 60) log.shift();
+    const piece = sprite[name];
+    if (!piece || !effects || !ctx || muted || !levels.effects || document.hidden) return;
+    const source = ctx.createBufferSource(), level = ctx.createGain(), t = ctx.currentTime;
+    source.buffer = effects;
+    source.playbackRate.value = rate * (.96 + Math.random() * .08);
+    level.gain.value = gain;
+    source.connect(level);
+    if (pan && ctx.createStereoPanner) {
+      const side = ctx.createStereoPanner(); side.pan.value = Math.max(-1, Math.min(1, pan));
+      level.connect(side).connect(effectBus);
+    } else level.connect(effectBus);
+    source.start(t, piece[0], piece[1]);
+  }
+  function step(surface = 'grass') {
+    const now = performance.now();
+    if (now - lastStep < 110) return;
+    lastStep = now; stepSide = stepSide % 4 + 1;
+    effect(surface + stepSide, {gain: .55});
+  }
+  const ping = () => effect('letter');
+  // يجهّز مقاطع النشاط القادم في الخلفية حتى لا يتأخر النطق.
+  function preload(...names) {
+    if (ctx && !localFiles && !muted) for (const name of names) load(name);
   }
   document.addEventListener('visibilitychange', () => {
     if (!unlocked) return;
@@ -160,7 +185,8 @@ function createSound(settings, urlFor) {
     }, {capture:true, passive:true});
   }
   return {
-    play, ping, stop, levels,
+    play, ping, effect, step, preload, stop, levels, log,
+    get speaking() { return playing; },
     get muted() { return muted; },
     mute(value) {
       muted = value;

@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>مغامرة لغتي | الصف الأول</title>
-<link rel="icon" href="assets/img/bear.svg"><link rel="stylesheet" href="style.css">
+<link rel="icon" href="assets/img/bear.svg"><link rel="stylesheet" href="style.css"><link rel="stylesheet" href="light.css">
 </head>
 <body>
 <svg style="display:none" xmlns="http://www.w3.org/2000/svg">
@@ -15,6 +15,9 @@
 <symbol id="arrow" viewBox="0 0 24 24"><path d="M20 12H4m7-7-7 7 7 7" stroke-width="4"/></symbol>
 <symbol id="cross" viewBox="0 0 24 24"><path d="M6 6l12 12m0-12L6 18"/></symbol>
 <symbol id="home" viewBox="0 0 24 24"><path d="M2 11 12 3l10 8m-17-1v11h5v-7h4v7h5V10"/></symbol>
+<symbol id="hand" viewBox="0 0 24 24"><path d="M8 12V5a2 2 0 0 1 4 0v5m0 0V8a2 2 0 0 1 4 0v3m0 0a2 2 0 0 1 4 0v3c0 5-3 7-7 7-4 0-5-2-7-5l-2-3c-1-2 1-3 3-1l1 1" fill="none"/></symbol>
+<symbol id="library" viewBox="0 0 24 24"><path d="M12 6c-3-2-6-2-9-1v14c3-1 6-1 9 1 3-2 6-2 9-1V5c-3-1-6-1-9 1Zm0 0v14"/></symbol>
+<symbol id="camera" viewBox="0 0 24 24"><path d="M4 12a8 8 0 1 0 3-6.200M4 4v5h5"/><circle cx="12" cy="12" r="2.200" fill="currentColor"/></symbol>
 </svg>
 <main id="start" class="screen">
 <div id="welcome">
@@ -29,18 +32,57 @@
 </main>
 <section id="world" class="screen" hidden>
 <div id="scene"></div>
-<div id="mission"><button id="walk"><img src="assets/img/star.svg" alt=""><span></span></button><small>اضغط على النجمة أو تحرّك نحوها</small></div>
-<div class="score"><img src="assets/img/star.svg" alt="النجوم"><span></span></div>
-<div id="letters" hidden></div><div id="stick"><div></div></div><button id="jump" class="circle" aria-label="اقفز"><svg><use href="#arrow"/></svg></button>
+<div id="options"></div>
+<div id="pages" class="chip" aria-label="الصفحات المستعادة"><img src="assets/img/star.svg" alt=""><span></span></div>
+<button id="goal" type="button" hidden><img src="assets/img/star.svg" alt=""><span></span><svg><use href="#arrow"/></svg></button>
+<button id="leave" class="circle" type="button" aria-label="أتجوّل وأعود لاحقًا" hidden><svg><use href="#cross"/></svg></button>
+<div id="task" class="panel" hidden></div>
+<div id="actions" class="row" hidden></div>
+<div id="letters" hidden></div>
+<div id="banner" role="status" hidden></div>
+<div id="side"><button id="review" type="button" hidden>راجع الأنشطة</button></div>
+<div id="stick" aria-hidden="true"><div></div></div>
+<button id="recenter" class="circle" type="button" aria-label="الكاميرا خلف الدب"><svg><use href="#camera"/></svg></button>
+<button id="act" type="button" hidden><svg><use href="#hand"/></svg><span></span></button>
+<button id="jump" class="circle" type="button" aria-label="اقفز"><svg><use href="#arrow"/></svg></button>
+<button id="skip" type="button" hidden>تخطَّ<svg><use href="#arrow"/></svg></button>
+<div id="page-back" hidden><div class="page"></div><p>عادت صفحة إلى الكتاب!</p><div class="row"><button id="page-stay" type="button">أتجوّل هنا</button><button id="page-go" class="green" type="button"><span></span><svg><use href="#arrow"/></svg></button></div></div>
 </section>
-<section id="lesson" class="screen shade" hidden><div class="panel" id="card"></div></section>
+<section id="light" class="screen" hidden></section>
 <section id="award" class="screen shade" hidden><div><canvas id="paper" width="1650" height="1275"></canvas><div class="row"><button id="save" class="green">حفظ الشهادة</button><button id="print">طباعة</button><button id="again">لعبة جديدة</button></div></div></section>
+<div id="fade" hidden></div>
 <nav>
 <button class="circle" aria-label="الصوت" id="sound"><svg><use href="#volume"/></svg></button>
 <button class="circle" aria-label="الإعدادات" id="prefs"><svg><use href="#settings"/></svg></button>
 <button class="circle" aria-label="ملء الشاشة" id="full"><svg><use href="#expand"/></svg></button>
 <button class="circle" aria-label="الرئيسية" id="back" hidden><svg><use href="#home"/></svg></button>
+<button class="circle" aria-label="ساحة المكتبة" id="hub" hidden><svg><use href="#library"/></svg></button>
 </nav>
 <dialog class="panel" id="modal"><button class="circle" id="close" aria-label="إغلاق"><svg><use href="#cross"/></svg></button><div id="content"></div></dialog>
-<script src="lessons.js"></script><script src="world.js"></script><script src="sound.js"></script><script src="game.js"></script>
+<script src="lessons.js"></script>
+<script src="assets/sfx.js"></script>
+<script src="js/engine.js"></script>
+<script src="js/save.js"></script>
+<script src="sound.js"></script>
+<script src="js/common.js"></script>
+<script src="js/trace.js"></script>
+<script src="js/award.js"></script>
+<script src="js/light.js"></script>
+<script src="js/kit.js"></script>
+<script src="js/ground.js"></script>
+<script src="js/bear.js"></script>
+<script src="js/stage.js"></script>
+<script src="js/play.js"></script>
+<script src="js/intro.js"></script>
+<script src="js/zones/1-station.js"></script>
+<script src="js/zones/2-workshop.js"></script>
+<script src="js/zones/3-market.js"></script>
+<script src="js/zones/4-orchard.js"></script>
+<script src="js/zones/5-scribes.js"></script>
+<script src="js/zones/6-caves.js"></script>
+<script src="js/zones/7-harbour.js"></script>
+<script src="js/zones/8-studio.js"></script>
+<script src="js/zones/9-tower.js"></script>
+<script src="js/zones/hub.js"></script>
+<script src="js/game.js"></script>
 </body></html>
