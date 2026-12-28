@@ -1,0 +1,46 @@
+<!doctype html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>مغامرة لغتي | الصف الأول</title>
+<link rel="icon" href="assets/img/bear.svg"><link rel="stylesheet" href="style.css">
+</head>
+<body>
+<svg style="display:none" xmlns="http://www.w3.org/2000/svg">
+<symbol id="volume" viewBox="0 0 24 24"><path d="M3 9h4l6-5v16l-6-5H3Z" fill="currentColor"/><path d="M17 8q4 4 0 8m3-11q6 7 0 14"/></symbol>
+<symbol id="mute" viewBox="0 0 24 24"><path d="M3 9h4l6-5v16l-6-5H3Z" fill="currentColor"/><path d="m17 10 5 5m0-5-5 5"/></symbol>
+<symbol id="settings" viewBox="0 0 24 24"><path fill="currentColor" fill-rule="evenodd" stroke-width="1.4" d="m10 2 4 0 .7 2.6 2 .9 2.4-1.2 2.5 3.5-1.9 2.1v3.7l2 2-2.5 3.6-2.6-1-2 .8-.6 3h-4l-.7-3-2-.8-2.5 1-2.5-3.5 2-2V10l-2-2.2 2.5-3.4 2.5 1 2-.8Z M8 12a4 4 0 1 0 8 0 4 4 0 1 0-8 0"/></symbol>
+<symbol id="expand" viewBox="0 0 24 24"><path d="M4 9V4h5m6 0h5v5m0 6v5h-5m-6 0H4v-5"/></symbol>
+<symbol id="person" viewBox="0 0 24 24"><circle cx="12" cy="7" r="4" fill="currentColor"/><path d="M4 20a8 6 0 0 1 16 0Z" fill="currentColor"/></symbol>
+<symbol id="arrow" viewBox="0 0 24 24"><path d="M20 12H4m7-7-7 7 7 7" stroke-width="4"/></symbol>
+<symbol id="cross" viewBox="0 0 24 24"><path d="M6 6l12 12m0-12L6 18"/></symbol>
+<symbol id="home" viewBox="0 0 24 24"><path d="M2 11 12 3l10 8m-17-1v11h5v-7h4v7h5V10"/></symbol>
+</svg>
+<main id="start" class="screen">
+<div id="welcome">
+<h1><img src="assets/title.webp" alt="مغامرة لغتي"></h1>
+<form id="entry" class="panel">
+<label for="player">ما اسمك؟</label>
+<div class="input"><svg><use href="#person"/></svg><input id="player" required maxlength="32" autocomplete="off" placeholder="اكتب اسمك هنا" pattern=".*\S.*"></div>
+<button class="green" id="play"><span>ابدأ المغامرة</span><svg><use href="#arrow"/></svg></button>
+<button type="button" id="help"><b>؟</b> كيف ألعب؟</button>
+</form>
+</div>
+</main>
+<section id="world" class="screen" hidden>
+<div id="scene"></div>
+<div id="mission"><button id="walk"><img src="assets/img/star.svg" alt=""><span></span></button><small>اضغط على النجمة أو تحرّك نحوها</small></div>
+<div class="score"><img src="assets/img/star.svg" alt="النجوم"><span></span></div>
+<div id="letters" hidden></div><div id="stick"><div></div></div><button id="jump" class="circle" aria-label="اقفز"><svg><use href="#arrow"/></svg></button>
+</section>
+<section id="lesson" class="screen shade" hidden><div class="panel" id="card"></div></section>
+<section id="award" class="screen shade" hidden><div><canvas id="paper" width="1650" height="1275"></canvas><div class="row"><button id="save" class="green">حفظ الشهادة</button><button id="print">طباعة</button><button id="again">لعبة جديدة</button></div></div></section>
+<nav>
+<button class="circle" aria-label="الصوت" id="sound"><svg><use href="#volume"/></svg></button>
+<button class="circle" aria-label="الإعدادات" id="prefs"><svg><use href="#settings"/></svg></button>
+<button class="circle" aria-label="ملء الشاشة" id="full"><svg><use href="#expand"/></svg></button>
+<button class="circle" aria-label="الرئيسية" id="back" hidden><svg><use href="#home"/></svg></button>
+</nav>
+<dialog class="panel" id="modal"><button class="circle" id="close" aria-label="إغلاق"><svg><use href="#cross"/></svg></button><div id="content"></div></dialog>
+<script src="lessons.js"></script><script src="world.js"></script><script src="sound.js"></script><script src="game.js"></script>
+</body></html>

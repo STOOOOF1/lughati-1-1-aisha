@@ -1,0 +1,16 @@
+Three.js r160 (MIT), fonts Baloo Bhaijaan 2, Noto Naskh Arabic and Lalezar (SIL OFL).
+Noto Emoji artwork © Google, Inc. (Apache License 2.0), via @svgmoji/noto.
+https://github.com/googlefonts/noto-emoji
+
+Spoken guidance and exercises synthesized locally for this educational game with
+OpenVoiceOS/phoonnx_ar-SA_dii_espeak (ar_JO-SA_dii-high), via Piper.
+https://huggingface.co/OpenVoiceOS/phoonnx_ar-SA_dii_espeak
+https://github.com/k2-fsa/sherpa-onnx/releases/tag/tts-models
+Speech clips (custom pronunciation, timing and level edits): CC BY-NC-SA 4.0
+https://creativecommons.org/licenses/by-nc-sa/4.0/
+
+Outdoor ambience: stereo mix, EQ and loop made from these CC0 field recordings,
+distributed by Blanket (https://github.com/rafaelmardojai/blanket/blob/master/SOUNDS_LICENSING.md).
+Birds by kvgarlic, edited by Porrumentzio: https://freesound.org/people/kvgarlic/sounds/156826/
+Stream by gluckose: https://freesound.org/people/gluckose/sounds/333987/
+https://creativecommons.org/publicdomain/zero/1.0/
