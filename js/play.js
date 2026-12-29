@@ -327,7 +327,7 @@ function createPlay({quality, onAward, onHome}) {
   hud.leave.onclick = quit;
   hud.act.onclick = () => near?.run();
   function goTo(target, then) {
-    if (!target) { target = goal(); then ??= zone.goalRun; } // زر النجمة في الساحة يعبر البوابة مباشرة
+    if (!target) { target = goal(); then ??= zone.goalRun; away = 0; } // زر النجمة في الساحة يعبر البوابة مباشرة
     if (target && mode === 'bird') return land(target, then); if (!target || mode !== 'free') return; const path = z.ground.route(p.x, p.z, target.x, target.z);
     auto = {path: path || [], end: target, stuck: 0, px: p.x, pz: p.z, then}; footprints.forEach(f => f.visible = false); trail.points = null;
     if (!path) hop(target);

@@ -239,6 +239,8 @@ body:not(.roaming) :is(#bird,#down){display:none}
   #rights{position:static;transform:none;flex-direction:column;align-items:center;flex-shrink:0;width:min(92%,54dvh,510px);margin:14px 0 max(3dvh,20px);font-size:clamp(15px,2.1dvh,19px);padding:5px 14px}
 }
 @media(max-height:540px) and (orientation:landscape){#rights{bottom:max(4px,env(safe-area-inset-bottom));padding:1px 16px}#welcome{padding-bottom:36px}}
+/* الشهادة وأزرارها كاملة على الجوال بالعرض */
+@media screen and (max-height:540px) and (orientation:landscape){#award>div{width:auto;max-width:96vw}#award canvas{display:block;width:auto;height:min(68vh,360px);margin:auto}#award .row{flex-wrap:nowrap;white-space:nowrap;margin-top:8px;gap:10px;justify-content:center}}
 </style><style>/* الوضع الخفيف: كل القواعد تحت #light */
 #light{overflow:hidden;background:#8fd6ff;--lt-edge:clamp(10px,2.2vmin,24px);
   --lt-top:max(var(--lt-edge),env(safe-area-inset-top));--lt-bottom:max(var(--lt-edge),env(safe-area-inset-bottom));
@@ -3523,7 +3525,7 @@ function createPlay({quality, onAward, onHome}) {
   hud.leave.onclick = quit;
   hud.act.onclick = () => near?.run();
   function goTo(target, then) {
-    if (!target) { target = goal(); then ??= zone.goalRun; } // زر النجمة في الساحة يعبر البوابة مباشرة
+    if (!target) { target = goal(); then ??= zone.goalRun; away = 0; } // زر النجمة في الساحة يعبر البوابة مباشرة
     if (target && mode === 'bird') return land(target, then); if (!target || mode !== 'free') return; const path = z.ground.route(p.x, p.z, target.x, target.z);
     auto = {path: path || [], end: target, stuck: 0, px: p.x, pz: p.z, then}; footprints.forEach(f => f.visible = false); trail.points = null;
     if (!path) hop(target);
@@ -6058,7 +6060,7 @@ updateSound(); document.fonts.load('50px Naskh', 'س'); document.fonts.load('50p
 </script>
 <script>// تحميل اللعبة على الجهاز وتثبيتها أيقونةً. لا يعمل في الملف الواحد ولا من file://، فهما بلا إنترنت أصلًا.
 (() => {
-  const size = 4.9, fileSize = 6.3; // ميجابايت، يحدّثهما bundle.py
+  const size = 4.9, fileSize = 6.4; // ميجابايت، يحدّثهما bundle.py
   const device = navigator.serviceWorker, local = /^(localhost|127\.)/.test(location.hostname) && !location.search.includes('app'); // الخادم المحلي: ?app للتجربة
   if (window.embeddedAssets || location.protocol === 'file:' || !device || !window.isSecureContext || local) return;
   const installed = () => navigator.standalone || ['fullscreen', 'standalone'].some(m => matchMedia(`(display-mode:${m})`).matches) && !document.fullscreenElement;
